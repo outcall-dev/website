@@ -11,12 +11,15 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
+    "test": "node --experimental-strip-types --test theme.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
     "fumadocs-core": "^16.15.3",
     "fumadocs-mdx": "^15.4.0",
     "fumadocs-ui": "^16.15.3",
+    "lucide-react": "1.34.0",
     "next": "^16.4.3",
     "next-themes": "^0.4.4",
     "react": "^19.2.8",

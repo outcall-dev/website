@@ -10,7 +10,7 @@
 
 ## Overview
 
-Marketing + documentation site for Outcall. Next.js 15 (App Router) +
+Marketing + documentation site for Outcall. Next.js 16 (App Router) +
 Fumadocs. Documentation is sourced from external repos at build time, the
 same way `laravel.com` builds from `laravel/docs`.
 
@@ -18,10 +18,10 @@ same way `laravel.com` builds from `laravel/docs`.
 
 | Piece | Choice |
 |---|---|
-| Framework | Next.js 15 (App Router, React 19) |
+| Framework | Next.js 16 (App Router, React 19) |
 | Docs | Fumadocs (MDX, sidebar/toc/search) |
 | Styling | Tailwind v4 + custom brand tokens |
-| Theme | Dark by default, light via `next-themes` |
+| Theme | Signal Ribbon, light by default with a dark option in Docs |
 | Search | Fumadocs static index (`/api/search`) |
 
 ## Layout
@@ -93,19 +93,24 @@ props to `<DocsPage>` — see the fumadocs docs for the prop shape.
 
 ## Theme
 
-Brand variables live in `app/globals.css` under the `:root` and `:root.light`
-selectors. Tailwind's `@theme` block defines a small accessible palette used
-by Tailwind utilities (`bg-brand-500` etc.).
+Shared colors and Fumadocs tokens live in `app/globals.css`. The marketing
+layout imports `app/(marketing)/marketing.css`. Outfit is served locally.
+The home page demo simulates requests in memory. It never connects to
+entered hosts or runs CLI commands.
 
-## Copy left for a contributor
+### Theme verification
 
-Two marketing components are good candidates for iteration:
-
-- `components/marketing/hero.tsx` — the headline + sub-line. Sharper threat
-  model framing would land harder than the current cure-side framing.
-- `components/marketing/features.tsx` — six feature card descriptions, each
-  one a candidate for a real proof point.
-
-Both are isolated to a single component each and are safe to iterate on.
+1. Check the home page at phone and desktop widths. Scroll down and back
+   up to follow the paper plane. With reduced motion on, the plane stays
+   anchored and the request outcome remains visible.
+2. Select Run, choose an agent, then Allow. Toggle GitHub and add a host.
+   Check its result under Inspect. Switch agents and verify the host is
+   blocked, then switch back to confirm the grant was retained. Try the
+   step buttons, swipe and Replay.
+3. Open Architecture, Docs and Specs. Check search, the sidebar, code
+   examples and navigation in both themes. Switch themes in Docs. At phone
+   width, tab to the architecture diagram and pan it with arrow keys.
+4. Run `pnpm test` (Node 22.6+), `pnpm build`, `pnpm typecheck` and `pnpm lint`. Docs sync regenerates
+   `content/docs/index.mdx` from `scripts/sync-docs.mjs`.
 
 [![advertisement](https://ads.servead.net/i/3546bdd1-756c-4786-bffd-4a68156a0037.svg)](https://ads.servead.net/c/3546bdd1-756c-4786-bffd-4a68156a0037)

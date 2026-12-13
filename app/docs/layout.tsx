@@ -1,4 +1,5 @@
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
+import { Brand } from '@/components/brand';
 import { source } from '@/lib/source';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -6,9 +7,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <DocsLayout
       tree={source.pageTree}
       nav={{
-        title: (
-          <span className="font-semibold tracking-tight">Outcall</span>
-        ),
+        title: <Brand />,
+        url: '/',
       }}
       links={[
         { text: 'Architecture', url: '/architecture' },

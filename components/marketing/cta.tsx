@@ -1,37 +1,35 @@
 import Link from 'next/link';
+import { ArrowRight, BookOpen, Layers, Network } from 'lucide-react';
+
+const resources = [
+  { title: 'Get started', detail: 'Set up Outcall and run your first command.', url: '/docs/guides/quickstart', Icon: BookOpen },
+  { title: 'Understand the policy', detail: 'Learn how the default-deny model works.', url: '/docs/guides/rules', Icon: Layers },
+  { title: 'See the architecture', detail: 'A high-level look at how Outcall works.', url: '/architecture', Icon: Network },
+];
 
 export function CTA() {
   return (
-    <section className="shell py-24 md:py-32 border-t border-[var(--border)]">
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 md:p-16 text-center relative overflow-hidden">
-        <div className="hero-aura" style={{ height: '200%', top: '-50%' }} />
-        <div className="relative z-10 max-w-2xl mx-auto">
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight">
-            Stop trusting agent defaults.
-            <br />
-            Start with one isolated project.
-          </h2>
-          <p className="mt-6 text-[var(--muted)] text-lg">
-            Outcall is open source, spec-first, and runs its daemon and agents
-            in a Linux container runtime. Install once, then launch explicitly
-            with <code>outcall run claude</code> or{' '}
-            <code>outcall run codex</code>.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/docs/guides/quickstart" className="btn btn-primary">
-              Quickstart →
-            </Link>
-            <Link
-              href="https://github.com/outcall-dev/outcall"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn"
-            >
-              Star on GitHub
-            </Link>
+    <>
+      <section className="launch waves">
+        <div className="shell">
+          <h2>Start with one project.</h2>
+          <p>Install Outcall, run Codex or Claude Code, and allow only the hosts your agent needs.</p>
+          <div className="terminal">
+            <div aria-hidden="true"><i /><i /><i /></div>
+            <pre><code><span>$</span> outcall run codex{'\n'}<span>$</span> outcall allow codex github{'\n'}<b>✓ Allowed github for Codex CLI.</b></code></pre>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+      <nav className="resources shell" aria-label="Learn Outcall">
+        {resources.map(({ title, detail, url, Icon }) => (
+          <Link key={url} href={url}>
+            <span><Icon aria-hidden /></span>
+            <div><strong>{title}</strong>{detail}</div>
+            <ArrowRight size={21} aria-hidden />
+          </Link>
+        ))}
+        <Link className="btn primary" href="/docs/guides/quickstart">Quickstart: set up Outcall <ArrowRight size={20} /></Link>
+      </nav>
+    </>
   );
 }

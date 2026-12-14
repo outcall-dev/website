@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { toggleGrant, swipeStep } from './components/marketing/demo-state.ts';
-import { bindFlight, flightRoute, sampleFlight } from './components/marketing/flight-path.ts';
+import { bankAngle, bindFlight, flightRoute, sampleFlight } from './components/marketing/flight-path.ts';
 
 test('a custom grant belongs to the selected agent and can be revoked independently', () => {
   const initial = { Codex: [], 'Claude Code': [] };
@@ -22,23 +22,48 @@ test('swiping distinguishes taps from gestures and stops at both ends', () => {
 });
 
 const wide = { width: 1265, height: 819, panelTop: 1060, panelBottom: 1440, launch: 1670, resources: 2260, landing: 2918 };
-const phone = { width: 375, height: 293, panelTop: 493, divider: 779, panelBottom: 1060, launch: 1200, resources: 1638, landing: 2169 };
+const phone = { width: 375, height: 293, panelTop: 493, panelBottom: 1060, launch: 1200, resources: 1638, landing: 2169 };
 
 for (const layout of [wide, phone]) {
+  test(`long glides curve between turns at ${layout.width}px`, () => {
+    const route = flightRoute(layout);
+    for (let i = 1; i < route.length; i++) {
+      const a = route[i - 1];
+      const b = route[i];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      if (Math.abs(dx) < layout.width * .2) continue;
+      // Check distance from the chord, even on S bends whose midpoint
+      // may lie directly on the line between the two waypoints.
+      const deviations = [.25, .5, .75].map(t => {
+        const p = sampleFlight(route, a.cue + (b.cue - a.cue) * t);
+        return Math.abs(dx * (p.y - a.y) - dy * (p.x - a.x)) / Math.hypot(dx, dy);
+      });
+      assert.ok(Math.max(...deviations) > layout.width * .02, `straight glide at ${a.cue}`);
+    }
+  });
+
   test(`flight crosses the page beyond the hero at ${layout.width}px`, () => {
     const route = flightRoute(layout);
     for (let i = 1; i < route.length; i++) assert.ok(route[i].cue > route[i - 1].cue);
     const at = cue => sampleFlight(route, cue);
-    const { width, height, panelTop, divider, launch, resources, landing } = layout;
+    const { width, panelTop, panelBottom, launch, resources, landing } = layout;
+    const samples = [];
     for (let cue = 0; cue <= landing; cue += 2) {
       const { x, y, size } = at(cue);
       assert.ok(x > 0 && x < width && Number.isFinite(y) && size > 0);
+      samples.push({ x, y, bank: bankAngle(route, cue) });
     }
-    assert.ok(at(height).x > width * .8);
-    assert.ok(at(panelTop + 170).x < width * .15);
-    if (divider) assert.equal(at(divider + 90).y, divider);
-    assert.ok(at(launch + 116).x > width * .8);
-    assert.ok(at(resources + 132).x < width * .15);
+    // Sample by position on the page, independent of the scroll timing.
+    for (const [top, bottom] of [[panelTop, panelBottom], [launch, resources], [resources, landing]]) {
+      const section = samples.filter(p => p.y > top && p.y < bottom);
+      assert.ok(section.some(p => p.x < width * .25 && Math.abs(p.bank) > 20));
+      assert.ok(section.some(p => p.x > width * .75 && Math.abs(p.bank) > 20));
+      assert.ok(section.some(p => Math.abs(p.x / width - .5) < .04 && p.y > top + .25 * (bottom - top)));
+      assert.ok(section.some(p => p.bank < -20) && section.some(p => p.bank > 20));
+    }
+    assert.equal(Math.abs(bankAngle(route, 0)), 0);
+    assert.equal(Math.abs(bankAngle(route, landing)), 0);
     assert.equal(at(landing).y, landing);
     assert.ok(at(landing).x < width * .8);
   });
@@ -64,7 +89,7 @@ function flightFixture(layout, top, innerHeight) {
   });
   const element = (offset, width, height) => ({
     getBoundingClientRect: () => ({
-      top: top + offset - view.scrollY, bottom: top + offset + height - view.scrollY, width, height,
+      left: 0, top: top + offset - view.scrollY, bottom: top + offset + height - view.scrollY, width, height,
     }),
   });
   const sections = {
@@ -73,9 +98,14 @@ function flightFixture(layout, top, innerHeight) {
     '.resources': element(layout.resources, layout.width, 500),
     '.site-end': element(layout.landing + 22, layout.width, 154),
   };
-  sections['.policy'].querySelector = () => element(layout.divider ?? layout.panelTop, layout.divider ? layout.width : 400, 290);
   const pageHeight = top + layout.landing + 22 + 154;
-  const page = { ...element(-top, layout.width, pageHeight), querySelector: name => sections[name] };
+  const page = {
+    ...element(-top, layout.width, pageHeight),
+    querySelector: name => sections[name],
+    querySelectorAll: () => [{ getClientRects: () => [
+      { ...sections['.policy'].getBoundingClientRect(), right: layout.width },
+    ] }],
+  };
   const trail = {
     setAttribute(name, value) { this[name] = value; },
     removeAttribute(name) { delete this[name]; },
@@ -88,7 +118,7 @@ function flightFixture(layout, top, innerHeight) {
   return { view, media, plane, trail, dispose, resize, pageHeight, get render() { return render; } };
 }
 
-const landscape = { width: 652, height: 500, panelTop: 683, divider: 987, panelBottom: 1236, launch: 1376, resources: 1770, landing: 2229 };
+const landscape = { width: 652, height: 500, panelTop: 683, panelBottom: 1236, launch: 1376, resources: 1770, landing: 2229 };
 for (const [layout, top, height] of [[landscape, 478, 375], [landscape, 478, 320], [wide, 110, 375]]) {
   test(`plane stays in view from takeoff to landing at ${layout.width} × ${height}`, () => {
     const flight = flightFixture(layout, top, height);
@@ -132,15 +162,21 @@ test('the plane follows scroll and stops immediately on reduced motion or cleanu
   flight.render(17);
   assert.notEqual(plane.style.transform, original);
   assert.ok(trail.d.includes('L'));
+  view.scrollY = 1000;
+  view.dispatchEvent(new Event('scroll'));
+  flight.render(25);
+  assert.equal(plane.style.opacity, '.18');
   view.scrollY = 0;
   resize();
   flight.render(33);
   assert.equal(plane.style.transform, original);
+  assert.equal(plane.style.opacity, '');
   view.dispatchEvent(new Event('scroll'));
   media.matches = true;
   media.dispatchEvent(new Event('change'));
   assert.equal(flight.render, undefined);
   assert.equal(plane.style.transform, undefined);
+  assert.equal(plane.style.opacity, undefined);
   assert.equal(trail.d, undefined);
   dispose();
   media.matches = false;

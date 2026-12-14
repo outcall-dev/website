@@ -3,7 +3,6 @@ type Layout = {
   height: number;
   panelTop: number;
   panelBottom: number;
-  divider?: number;
   launch: number;
   resources: number;
   landing: number;
@@ -18,47 +17,41 @@ type Waypoint = {
   size: number;
 };
 
-// Cues are scroll positions in page space. Each point has a tangent so the
-// plane can turn even while travelling horizontally across a section break.
+// Cues are scroll positions in page space. Each tangent describes the
+// direction and distance of travel through the middle of a bank.
 export function flightRoute(layout: Layout, viewportHeight = Infinity) {
-  const { width, height, panelTop, panelBottom, divider, launch, resources, landing } = layout;
+  const { width, height, panelTop, panelBottom, launch, resources, landing } = layout;
   const cruise = Math.min(75, width * .105);
-  const edge = Math.min(50, width * .058);
+  const panel = panelBottom - panelTop;
+  const terminal = resources - launch;
+  const links = landing - resources;
   const point = (cue: number, x: number, y: number, dx: number, dy: number, size: number): Waypoint =>
     ({ cue, x: x * width, y, dx: dx * width, dy, size });
 
   const route = [
     // Lift off from the painted ribbon and follow its bend to the left.
     point(0, .72, height * .516667, .08, -width * .075, width * (width <= 740 ? .37 : .32)),
-    point(height * .18, .81, height * .47, .07, height * .045, cruise * 1.65),
-    point(height * .35, .81, height * .66, -.12, height * .22, cruise * 1.35),
-    point(height * .49, .62, height * .825, -.27, height * .06, cruise),
-    point(height * .66, .18, height * .91, 0, height * .12, cruise * .75),
-    // Cross above Run / Allow / Inspect, then tuck around the live controls.
-    point(height * .88, .68, height * .89, .44, -height * .035, cruise),
-    point(height, .93, height - 23, .055, 75, edge),
-    point(panelTop - 63, .95, panelTop - 58, 0, 94, edge),
-    point(panelTop + 72, .5, panelTop - 28, -.75, 0, cruise * .66),
-    point(panelTop + 170, .04, panelTop + 32, 0, 136, edge),
-    // On a phone the two columns stack. Use the extra gap for a crossover.
-    ...(divider === undefined ? [
-      point(panelBottom, .04, panelBottom, 0, 110, edge),
-      point(panelBottom + 75, .10, launch - 58, .24, 64, edge),
-    ] : [
-      point(divider + 5, .04, divider - 45, 0, 86, edge),
-      point(divider + 90, .5, divider, .72, 0, Math.min(37, cruise)),
-      point(divider + 160, .95, divider + 46, 0, 103, edge),
-      point(panelBottom + 42, .95, launch - 66, 0, 65, edge),
-      point(panelBottom + 84, .82, launch - 44, -.35, 18, edge),
-    ]),
-    // Ride the waves around the terminal and return over the footer.
-    point(launch - 15, divider ? .34 : .52, launch - 34, divider ? 0 : .68, divider ? 54 : 0, cruise),
-    point(launch + 116, .953, launch + 30, .022, 134, edge),
-    point(resources - 135, .94, resources - 144, -.05, 165, edge),
-    point(resources, .55, resources - 50, -.64, -35, cruise),
-    point(resources + 132, .055, resources + 12, -.04, 130, edge),
-    point(landing - 155, .09, landing - 64, .18, 110, edge),
-    point(landing, .72, landing, .45, -90, cruise),
+    point(height * .18, .81, height * .47, .08, height * .05, cruise * 1.65),
+    point(height * .35, .80, height * .67, -.15, height * .24, cruise * 1.28),
+    point(height * .51, .58, height * .83, -.39, height * .05, cruise),
+    point(height * .69, .17, height * .96, 0, height * .32, cruise * .74),
+    // Let the plane dip into the steps, lift, then dive through the demo.
+    point(height * .9, .53, height * .98, .51, -height * .11, cruise),
+    point(height + 75, .87, height + 86, 0, 330, cruise * 1.1),
+    point(panelTop + panel * .12, .48, panelTop - 9, -.56, 55, cruise * .85),
+    point(panelTop + panel * .44, .14, panelTop + panel * .34, 0, panel * .82, cruise * .72),
+    point(panelTop + panel * .72, .55, panelTop + panel * .66, .58, panel * .12, cruise),
+    point(panelBottom + 10, .82, panelBottom + 5, 0, 340, cruise * .85),
+    // Descend across the dark section, swing through the terminal and
+    // climb briefly out over the wave before the last two turns.
+    point(launch + terminal * .13, .22, launch + terminal * .10, 0, terminal * .83, cruise * 1.13),
+    point(launch + terminal * .42, .60, launch + terminal * .34, .50, -terminal * .06, cruise * .84),
+    point(launch + terminal * .65, .86, launch + terminal * .61, 0, terminal * .81, cruise),
+    point(resources - 48, .47, resources - 45, -.54, -78, cruise * 1.12),
+    point(resources + links * .19, .13, resources + links * .14, 0, links * .66, cruise * .78),
+    point(resources + links * .54, .79, resources + links * .47, 0, links * .69, cruise),
+    point(landing - 101, .32, landing - 81, 0, 230, cruise * .76),
+    point(landing, .72, landing, .42, -125, cruise),
   ];
 
   // In a shallow viewport a long horizontal turn can scroll out of sight.
@@ -73,6 +66,15 @@ export function flightRoute(layout: Layout, viewportHeight = Infinity) {
     // The opening loop rises before descending, so time it as one turn.
     route[1].cue = route[2].cue / 2;
   }
+  // Express the handles as velocities per scroll pixel. Adjacent spans
+  // share the same velocity even if their scroll durations differ.
+  for (let i = 0; i < route.length; i++) {
+    const prev = Math.max(0, i - 1);
+    const next = Math.min(route.length - 1, i + 1);
+    const duration = (route[next].cue - route[prev].cue) / (next - prev);
+    route[i].dx /= duration;
+    route[i].dy /= duration;
+  }
   return route;
 }
 
@@ -81,15 +83,29 @@ export function sampleFlight(route: Waypoint[], cue: number) {
   while (index < route.length - 1 && route[index].cue < cue) index++;
   const a = route[index - 1];
   const b = route[index];
-  const t = Math.max(0, Math.min(1, (cue - a.cue) / (b.cue - a.cue)));
+  const duration = b.cue - a.cue;
+  const t = Math.max(0, Math.min(1, (cue - a.cue) / duration));
   const blend = t * t * (3 - 2 * t);
-  const enter = t * (1 - t) ** 2;
-  const leave = t * t * (t - 1);
+  const enter = duration * t * (1 - t) ** 2;
+  const leave = duration * t * t * (t - 1);
   return {
-    x: a.x + blend * (b.x - a.x) + enter * a.dx + leave * b.dx,
-    y: a.y + blend * (b.y - a.y) + enter * a.dy + leave * b.dy,
+    x: (1 - blend) * a.x + blend * b.x + enter * a.dx + leave * b.dx,
+    y: (1 - blend) * a.y + blend * b.y + enter * a.dy + leave * b.dy,
     size: a.size + blend * (b.size - a.size),
   };
+}
+
+// Compare the incoming and outgoing chords so the wings lean into the
+// turn and level out through the inflection, including across ±180°.
+export function bankAngle(route: Waypoint[], cue: number) {
+  const a = sampleFlight(route, cue - 38);
+  const b = sampleFlight(route, cue);
+  const c = sampleFlight(route, cue + 38);
+  const incoming = Math.atan2(b.y - a.y, b.x - a.x);
+  const outgoing = Math.atan2(c.y - b.y, c.x - b.x);
+  const turn = outgoing - incoming;
+  const fade = Math.min(1, cue / 60, (route[route.length - 1].cue - cue) / 60);
+  return 44 * Math.tanh(Math.atan2(Math.sin(turn), Math.cos(turn)) * 1.65) * fade;
 }
 
 function drawTrail(path: SVGPathElement, route: Waypoint[], cue: number) {
@@ -109,7 +125,6 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
   const stage = node.parentElement!;
   const page = stage.closest('.marketing')!;
   const panel = page.querySelector('.policy')!;
-  const verdict = panel.querySelector('.verdict')!;
   const launch = page.querySelector('.launch')!;
   const resources = page.querySelector('.resources')!;
   const footer = page.querySelector('.site-end')!;
@@ -122,15 +137,31 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
   let cursor = 0;
   let lastTime = 0;
 
+  // Only check for overlap after scrolling settles. Keep the plane visible
+  // in open space but let readers see through it over copy or controls.
+  function overlapsContent(x: number, y: number, radius: number) {
+    const stageBox = stage.getBoundingClientRect();
+    const cx = x + stageBox.left;
+    const cy = y + stageBox.top;
+    const content = page.querySelectorAll(
+      '.demo :is(button,input,h2,p,h3,dl,code,.controls), .launch :is(h2,p,code), .resources :is(a > *, .btn)',
+    );
+    for (const element of content) {
+      for (const rect of element.getClientRects()) {
+        if (cx + radius > rect.left && cx - radius < rect.right &&
+            cy + radius > rect.top && cy - radius < rect.bottom) return true;
+      }
+    }
+    return false;
+  }
+
   function measure() {
     const { width, height, top } = stage.getBoundingClientRect();
     const box = panel.getBoundingClientRect();
-    const result = verdict.getBoundingClientRect();
     route = flightRoute({
       width, height,
       panelTop: box.top - top,
       panelBottom: box.bottom - top,
-      divider: result.width > box.width * .6 ? result.top - top : undefined,
       launch: launch.getBoundingClientRect().top - top,
       resources: resources.getBoundingClientRect().top - top,
       landing: footer.getBoundingClientRect().top - top - 22,
@@ -169,14 +200,16 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
     const before = sampleFlight(route, cue - 2);
     const after = sampleFlight(route, cue + 2);
     const angle = Math.atan2(after.y - before.y, after.x - before.x) * 180 / Math.PI;
+    const bank = bankAngle(route, cue);
     const dx = current.x - route[0].x;
     const dy = current.y - route[0].y;
     const scale = current.size / route[0].size;
-    // The SVG points 43 degrees above horizontal. Pivot at its tail at rest
-    // and near its centre in flight so the wings stay inside the gutters.
+    // Align the SVG nose with the roll axis. Pivot at its tail at rest
+    // and near its centre in flight.
     const centre = Math.min(1, cue / route[1].cue);
+    node.style.opacity = !frame && centre === 1 && overlapsContent(current.x, current.y, current.size * .6) ? '.18' : '';
     node.style.transform = cue === 0 ? '' :
-      `translate3d(${dx}px,${dy}px,0) rotate(${angle + 43}deg) scale(${scale}) translate(${-30 * centre}%,${45 * centre}%)`;
+      `translate3d(${dx}px,${dy}px,0) perspective(600px) rotate(${angle}deg) scale(${scale}) rotateX(${bank}deg) rotate(43deg) translate(${-30 * centre}%,${45 * centre}%)`;
     if (cue) drawTrail(trail, route, cue);
     else trail.removeAttribute('d');
   }
@@ -199,13 +232,14 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
     view.removeEventListener('scroll', schedule);
     view.removeEventListener('resize', resize);
     node.style.removeProperty('transform');
+    node.style.removeProperty('opacity');
     trail.removeAttribute('d');
   }
 
   function configure() {
     stop();
     if (preference.matches) return;
-    for (const element of [page, stage, panel, verdict, launch, resources, footer]) observer.observe(element);
+    for (const element of [page, stage, panel, launch, resources, footer]) observer.observe(element);
     view.addEventListener('scroll', schedule, { passive: true });
     view.addEventListener('resize', resize);
     resize();

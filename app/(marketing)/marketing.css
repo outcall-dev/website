@@ -89,8 +89,17 @@
   mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
 }
 .dark .flight::before, .dark .masthead::before { opacity: .48; }
+.wake {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: visible;
+  color: var(--accent);
+  opacity: .52;
+  z-index: 1;
+}
 .plane {
   position: absolute;
+  z-index: 2;
   width: 32%;
   aspect-ratio: 1.5;
   top: 51.6667%;
@@ -109,7 +118,7 @@
   background: url('/trail.svg') center / 100% 100% no-repeat;
   z-index: -1;
 }
-.steps { position: relative; align-items: flex-start; margin-bottom: clamp(1.6rem, 4vw, 3.2rem); }
+.steps { position: relative; align-items: flex-start; margin-bottom: 3.5rem; }
 .steps > svg { position: absolute; width: 100%; height: 4.5rem; color: var(--accent); mask-image: linear-gradient(90deg, transparent, black 27% 75%, transparent); }
 .steps button { flex: 1; font-size: clamp(.96rem, 1.62vw, 1.3rem); line-height: 1.25; position: relative; padding-inline: 5%; color: var(--muted); }
 .steps button span {
@@ -260,12 +269,13 @@
   .plane { width: 37%; }
   .steps > svg { height: 3.2rem; }
   .steps button span { width: 2.65rem; height: 2.65rem; font-size: 1.2rem; margin-bottom: .85rem; }
+  .steps { margin-inline: 3%; }
   .steps button { font-size: .87rem; padding-inline: 1%; }
   .steps strong { font-size: 1.35em; }
-  .policy { grid-template-columns: 1fr; gap: 1.2rem; border-radius: 1rem; }
+  .policy { grid-template-columns: 1fr; gap: 1.65rem; border-radius: 1rem; }
   .policy > div:first-child { padding-right: 0; }
   .choice { padding-block: .7rem; }
-  .verdict { border: none; border-top: 1px solid var(--border); padding: 1.2rem 0 0; }
+  .verdict { border: none; border-top: 1px solid var(--border); padding: 1.65rem 0 0; }
   .verdict p { margin-bottom: 0; }
   .controls { font-size: .96rem; margin-top: 1rem; }
   .controls > * { padding: .6rem .85rem; }

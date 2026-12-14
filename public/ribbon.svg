@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="gauze" x2="1" y2=".24">
+      <stop stop-color="#f75070" stop-opacity=".08"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#859fdf" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="loop" x1="0" x2=".9" y1=".4" y2=".65">
+      <stop stop-color="#ffabb9"/><stop offset=".4" stop-color="#ff7187"/><stop offset=".76" stop-color="#ffbdc9"/><stop offset="1" stop-color="#eb0025"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" x2=".96" y1=".6" y2=".46">
+      <stop stop-color="#fd334f" stop-opacity=".06"/><stop offset=".2" stop-color="#ffa5b4"/><stop offset=".48" stop-color="#fa173f"/><stop offset=".84" stop-color="#ea0025"/><stop offset="1" stop-color="#8f0019"/>
+    </linearGradient>
+    <linearGradient id="back" x2=".95" y2=".15">
+      <stop stop-color="#a50016"/><stop offset=".35" stop-color="#fa0b37"/><stop offset=".7" stop-color="#ffb5c3"/><stop offset="1" stop-color="#e50026"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#fff" stroke-width="1">
+    <path fill="url(#gauze)" d="M0 525C320 380 453 654 770 408Q918 283 1000 308V600H0Z" opacity=".55"/>
+    <path fill="url(#gauze)" d="M0 558C295 382 480 647 777 440Q900 366 1000 384V600H0Z" opacity=".75"/>
+    <path fill="url(#gauze)" d="M0 585C308 398 471 602 799 471Q933 430 1000 401V600H0Z"/>
+  </g>
+  <path fill="url(#back)" d="M720 309C701 328 566 310 568 393L616 383C574 327 702 345 720 309Z"/>
+  <path fill="url(#loop)" d="M612 337C521 366 556 416 620 443C670 467 703 481 635 509C767 489 777 431 666 401C620 388 557 368 612 337Z"/>
+  <path fill="#fff" opacity=".36" d="M581 354C482 460 840 426 635 509C820 426 488 455 581 354Z"/>
+  <path fill="url(#face)" d="M724 456C688 552 290 430 101 600H172C299 491 699 574 724 456Z"/>
+  <path fill="#fff" opacity=".52" d="M706 481C624 545 282 445 129 600C296 450 625 551 706 481Z"/>
+</svg>

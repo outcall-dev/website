@@ -1,6 +1,6 @@
 export function Architecture() {
   return (
-    <section className="shell py-24 md:py-32 border-t border-[var(--border)]">
+    <section className="shell py-14 border-t border-[var(--border)]">
       <div className="mb-12 max-w-2xl">
         <p className="eyebrow mb-4">How it fits together</p>
         <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">
@@ -19,10 +19,15 @@ export function Architecture() {
 
 function DiagramSVG() {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-10 overflow-x-auto">
+    <div
+      role="region"
+      tabIndex={0}
+      aria-label="Outcall architecture diagram"
+      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-10 overflow-x-auto"
+    >
       <svg
         viewBox="0 0 880 460"
-        className="w-full h-auto"
+        className="w-full min-w-[700px] h-auto"
         role="img"
         aria-label="Outcall architecture: operator and agent containers connect to outcalld through separate Unix sockets; outcalld runs the rule engine, bridge, nftables, DNS filter, HTTP proxy, agent API, and docker manager."
       >
@@ -51,12 +56,12 @@ function DiagramSVG() {
           outcalld
         </text>
         <Pill x={45} y={222} label="rule engine" />
-        <Pill x={171} y={222} label="bridge" />
-        <Pill x={262} y={222} label="nftables" />
-        <Pill x={367} y={222} label="DNS filter" />
-        <Pill x={486} y={222} label="HTTP proxy" />
-        <Pill x={605} y={222} label="agent API" />
-        <Pill x={717} y={222} label="docker manager" />
+        <Pill x={155} y={222} label="bridge" />
+        <Pill x={240} y={222} label="nftables" />
+        <Pill x={340} y={222} label="DNS filter" />
+        <Pill x={452} y={222} label="HTTP proxy" />
+        <Pill x={570} y={222} label="agent API" />
+        <Pill x={686} y={222} label="docker manager" />
 
         {/* Bridge interface */}
         <Box x={340} y={345} w={200} h={50} title="outcall0 bridge" sub="" />

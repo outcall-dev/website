@@ -8,7 +8,7 @@ const FEATURES = [
     body: 'The bridge gateway answers only for hosts in your rule set. Unlisted lookups return NXDOMAIN — agents fail immediately at name resolution, not after a 30-second TCP timeout that taints retries.',
   },
   {
-    title: 'See exactly what HTTPS calls were made',
+    title: 'Check HTTPS destinations',
     body: 'A forward proxy on the bridge matches plaintext HTTP on host + method + path, and HTTPS on CONNECT host + TLS SNI — no decryption, by design. A per-rule intercept mode is specified (S011) but intentionally not implemented in v0.1; HTTPS method/path/body is not visible inside the encrypted tunnel.',
   },
   {
@@ -27,16 +27,14 @@ const FEATURES = [
 
 export function Features() {
   return (
-    <section className="shell py-24 md:py-32">
+    <section className="shell py-12">
       <div className="mb-14 max-w-2xl">
         <p className="eyebrow mb-4">What&apos;s in the box</p>
         <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">
-          One daemon. Six surfaces. Same source of truth.
+          How Outcall enforces policy.
         </h2>
         <p className="mt-4 text-[var(--muted)] text-lg">
-          Outcall ships the network plumbing, the policy plane, and the operator
-          UX as a single binary. You don&apos;t stand up six tools to enforce egress —
-          you stand up one.
+          The CLI, API and dashboard all read the same policy. Here’s what happens when an agent makes a request.
         </p>
       </div>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

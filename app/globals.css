@@ -1,106 +1,97 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/outfit';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
-/* ─── Outcall brand tokens ──────────────────────────────────────────────── */
 @theme {
-  --color-brand-50: #eef0ff;
-  --color-brand-100: #d9deff;
-  --color-brand-200: #b6c0ff;
-  --color-brand-300: #8e9bff;
-  --color-brand-400: #7c8cff;
-  --color-brand-500: #5d6cff;
-  --color-brand-600: #4954e8;
-  --color-brand-700: #3a44bd;
-  --color-brand-800: #2c3593;
-  --color-brand-900: #1f266a;
-
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
-  --font-mono:
-    ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --font-sans: 'Outfit Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
-/* ─── theme: dark default, light opt-in ─────────────────────────────────── */
 :root {
-  color-scheme: dark;
-  --bg: #0b0d10;
-  --surface: #14171c;
-  --surface-2: #1c2026;
-  --border: #232830;
-  --text: #e7eaef;
-  --muted: #8b95a3;
-  --accent: #7c8cff;
-  --accent-fg: #0b0d10;
-}
-
-:root.light {
   color-scheme: light;
-  --bg: #ffffff;
-  --surface: #f7f8fa;
-  --surface-2: #eef0f4;
-  --border: #e3e6ec;
-  --text: #0b0d10;
-  --muted: #5b6573;
-  --accent: #4954e8;
-  --accent-fg: #ffffff;
+  --bg: #fcfcff;
+  --surface: #fff;
+  --surface-2: #eef2fc;
+  --border: #d7ddeb;
+  --text: #050e25;
+  --muted: #39435a;
+  --accent: #c20018;
+  --blush: #ffedf0;
+  --ok: #075631;
+  --mint: #e0f7ec;
+  --shadow: 0 18px 56px #263e8420;
 }
 
-html, body {
+:root.dark {
+  color-scheme: dark;
+  --bg: #081125;
+  --surface: #101e39;
+  --surface-2: #1b2b4c;
+  --border: #344869;
+  --text: #f5f7ff;
+  --muted: #c0cde6;
+  --accent: #ff8792;
+  --blush: #46192b;
+  --ok: #8ae5b3;
+  --mint: #10392f;
+  --shadow: 0 18px 56px #0004;
+}
+
+:root, :root.dark, :root.dark #nd-sidebar {
+  --color-fd-background: var(--bg);
+  --color-fd-foreground: var(--text);
+  --color-fd-card: var(--surface);
+  --color-fd-card-foreground: var(--text);
+  --color-fd-popover: var(--surface);
+  --color-fd-popover-foreground: var(--text);
+  --color-fd-primary: var(--accent);
+  --color-fd-primary-foreground: var(--bg);
+  --color-fd-muted: var(--surface-2);
+  --color-fd-muted-foreground: var(--muted);
+  --color-fd-accent: var(--blush);
+  --color-fd-accent-foreground: var(--text);
+  --color-fd-secondary: var(--surface-2);
+  --color-fd-secondary-foreground: var(--text);
+  --color-fd-border: var(--border);
+  --color-fd-ring: var(--accent);
+}
+
+body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-/* ─── small utilities used by marketing pages ───────────────────────────── */
-.shell { max-width: 72rem; margin-inline: auto; padding-inline: 1.5rem; }
-
-.btn {
+.brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.125rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--border);
-  font-weight: 500;
-  font-size: 0.95rem;
-  transition: background 120ms ease, border-color 120ms ease;
-}
-.btn:hover { background: var(--surface); }
-.btn-primary {
-  background: var(--accent);
-  color: var(--accent-fg);
-  border-color: var(--accent);
-}
-.btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
-
-.eyebrow {
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 600;
+  gap: .28em;
+  font-size: 1.65rem;
+  font-weight: 770;
+  letter-spacing: -.042em;
+  line-height: 1;
 }
 
-code {
-  font-family: var(--font-mono);
-  background: var(--surface-2);
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 0.9em;
-  border: 1px solid var(--border);
+.brand > span {
+  width: 1.1em;
+  aspect-ratio: .9;
+  background: url('/icon.svg') center / contain no-repeat;
+  filter: drop-shadow(0 5px 5px #cd001825);
 }
 
-/* gradient hero accent (subtle, brand-coloured) */
-.hero-aura {
-  position: absolute;
-  inset: -20% -10% auto -10%;
-  height: 80vh;
-  background:
-    radial-gradient(closest-side, color-mix(in oklab, var(--accent) 28%, transparent), transparent 70%),
-    radial-gradient(closest-side at 80% 30%, color-mix(in oklab, #6ee7ff 18%, transparent), transparent 70%);
-  filter: blur(40px);
-  z-index: 0;
-  pointer-events: none;
+#nd-sidebar {
+  background: linear-gradient(150deg, var(--blush), transparent 16%), linear-gradient(var(--bg), var(--surface-2));
 }
+
+#nd-page h1 {
+  font-size: clamp(2.15rem, 4vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -.04em;
+}
+
+#nd-page { min-width: 0; overflow-wrap: anywhere; }
+#nd-page h2 { letter-spacing: -.025em; }
+#nd-page a[data-card] { background: var(--surface); }
+#nd-page a[data-card]:hover { border-color: var(--accent); }

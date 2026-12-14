@@ -32,10 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RootProvider
           theme={{
             attribute: 'class',
-            defaultTheme: 'dark',
+            defaultTheme: 'light',
             enableSystem: true,
-            // Use the `light` class (matches our globals.css :root.light selector).
-            // Fumadocs uses `dark` class by default; we add `light` to flip.
             disableTransitionOnChange: true,
           }}
         >

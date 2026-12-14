@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Architecture } from '@/components/marketing/architecture';
+import { Features } from '@/components/marketing/features';
 
 export const metadata: Metadata = {
   title: 'Architecture',
@@ -8,16 +10,18 @@ export const metadata: Metadata = {
 
 export default function ArchitecturePage() {
   return (
-    <div className="shell pt-12 pb-8">
-      <p className="eyebrow mb-3">Architecture</p>
-      <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
-        Anatomy of the daemon
-      </h1>
-      <p className="mt-5 text-[var(--muted)] text-lg max-w-2xl">
-        outcalld is one binary made of seven Tokio tasks. The bridge is the
-        chokepoint; everything else exists to decide what may pass through it.
-      </p>
+    <div className="architecture">
+      <div className="shell">
+        <p className="eyebrow">Architecture</p>
+        <h1>Anatomy of the daemon</h1>
+        <p className="mt-5 text-lg max-w-2xl">Outcall puts a network boundary around agent containers. One daemon manages the bridge and decides which requests can pass.</p>
+        <div className="actions">
+          <Link className="btn primary" href="/docs/specs">Explore the specs →</Link>
+          <Link className="btn" href="/docs/guides/rules">Writing rules</Link>
+        </div>
+      </div>
       <Architecture />
+      <Features />
     </div>
   );
 }

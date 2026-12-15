@@ -104,6 +104,9 @@
   position: absolute;
   inset: 39% 0 auto;
   margin-top: -3.5625%;
+  transform-origin: 85.9% 0;
+  transform: var(--sweep-transform, none);
+  opacity: var(--sweep-opacity, 1);
   height: 61%;
   background: url('/ribbon.svg') center / 100% 100% no-repeat;
 }
@@ -112,7 +115,7 @@
   inset: 0 auto auto 0;
   overflow: visible;
   color: var(--accent);
-  opacity: .52;
+  opacity: .8;
   z-index: 1;
 }
 .plane {

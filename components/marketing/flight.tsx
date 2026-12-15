@@ -13,12 +13,13 @@ export function Flight() {
     <div className="flight" aria-hidden="true">
       <svg className="wake" width="1" height="1" fill="none">
         <defs>
-          <radialGradient id="flight-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="205">
-            <stop stopColor="currentColor" />
+          <radialGradient id="flight-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="380">
+            <stop stopColor="#d50020" />
+            <stop offset=".38" stopColor="#ff3655" />
             <stop offset="1" stopColor="currentColor" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <path ref={trail} stroke="url(#flight-fade)" strokeDasharray="5 8" strokeLinecap="round" strokeWidth="2" />
+        <path ref={trail} fill="url(#flight-fade)" />
       </svg>
       <div className="plane" ref={plane} />
     </div>

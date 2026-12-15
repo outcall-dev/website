@@ -118,11 +118,16 @@ function flightFixture(layout, top, innerHeight) {
     ] }],
   };
   const trail = {
+    getBoundingClientRect: () => ({ left: 0, right: 0, top: 0, bottom: 0 }),
     setAttribute(name, value) { this[name] = value; },
     removeAttribute(name) { delete this[name]; },
   };
   const plane = {
-    parentElement: { ...element(0, layout.width, layout.height), closest: () => page },
+    parentElement: {
+      style: { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; } },
+      ...element(0, layout.width, layout.height),
+      closest: () => page,
+    },
     style: { removeProperty(name) { delete this[name]; } },
   };
   const dispose = bindFlight(plane, trail, view);
@@ -172,15 +177,33 @@ test('the plane follows scroll and stops immediately on reduced motion or cleanu
   view.dispatchEvent(new Event('scroll'));
   flight.render(17);
   assert.notEqual(plane.style.transform, original);
-  assert.ok(trail.d.includes('L'));
+  assert.match(trail.d, /^M.+L.+Z$/);
+  assert.doesNotMatch(trail.d, /NaN|Infinity/);
+  const sweep = plane.parentElement.style;
+  assert.ok(Number(sweep['--sweep-opacity']) < 1);
+  assert.ok(sweep['--sweep-transform'].includes('translate'));
+  const ribbon = trail.d;
+  const opacity = Number(trail.opacity);
+  assert.equal(plane.style.opacity, '');
+  trail.getBoundingClientRect = () => ({
+    left: 20, right: 120, top: wide.panelTop - view.scrollY, bottom: wide.panelBottom - view.scrollY,
+  });
+  view.dispatchEvent(new Event('scroll'));
+  flight.render(20);
+  assert.equal(Number(trail.opacity), opacity * .18);
+  assert.equal(plane.style.opacity, '');
   view.scrollY = 1000;
   view.dispatchEvent(new Event('scroll'));
   flight.render(25);
+  assert.notEqual(trail.d, ribbon);
+  assert.equal(sweep['--sweep-opacity'], '0');
   assert.equal(plane.style.opacity, '.18');
   view.scrollY = 0;
   resize();
   flight.render(33);
   assert.equal(plane.style.transform, original);
+  assert.equal(sweep['--sweep-transform'], undefined);
+  assert.equal(sweep['--sweep-opacity'], undefined);
   assert.equal(plane.style.opacity, '');
   view.dispatchEvent(new Event('scroll'));
   media.matches = true;

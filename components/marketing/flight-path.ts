@@ -106,17 +106,61 @@ export function bankAngle(route: Waypoint[], cue: number) {
   return 44 * Math.tanh(Math.atan2(Math.sin(turn), Math.cos(turn)) * 1.65) * fade;
 }
 
-function drawTrail(path: SVGPathElement, route: Waypoint[], cue: number) {
+// Reconstruct the last stretch of flight from scroll position, so reversing
+// or jumping the scroll never leaves stale points behind.
+function drawTrail(path: SVGPathElement, stage: HTMLElement, route: Waypoint[], cue: number, angle: number) {
   const head = sampleFlight(route, cue);
+  const radians = angle * Math.PI / 180;
+  const tailX = -Math.cos(radians) * head.size * .45;
+  const tailY = -Math.sin(radians) * head.size * .45;
+  const start = route[0];
+  const progress = Math.min(1, cue / route[2].cue);
+  const mix = progress * progress * (3 - 2 * progress);
+
+  // Carry the original illustration with the tail until enough flight
+  // history exists to form the narrower, flexible part of the ribbon.
+  const dx = head.x + tailX - start.x - start.size * .43;
+  const dy = head.y + tailY - start.y + start.size * 57 / 480;
+  stage.style.setProperty('--sweep-transform', `translate(${dx}px,${dy}px) scale(${1 - mix * .7})`);
+  stage.style.setProperty('--sweep-opacity', String(1 - mix));
   path.setAttribute('transform', `translate(${head.x} ${head.y})`);
-  let d = 'M0 0';
-  // Limit the wake to the recent curve, including when scrolling back up.
-  for (let i = 1; i <= 36; i++) {
-    const p = sampleFlight(route, Math.max(0, cue - i * 4));
-    d += 'L' + (p.x - head.x) + ' ' + (p.y - head.y);
-    if (i * 4 >= cue || Math.hypot(head.x - p.x, head.y - p.y) > 220) break;
+
+  const length = Math.min(340, start.size * 1.45);
+  const samples = [];
+  let distance = 0;
+  let previous = head;
+  for (let i = 0; i <= 96; i++) {
+    const p = sampleFlight(route, Math.max(0, cue - (i + 1) * 3));
+    const vx = p.x - previous.x;
+    const vy = p.y - previous.y;
+    const step = Math.hypot(vx, vy);
+    if (!step) break;
+    samples.push({ point: previous, distance, nx: -vy / step, ny: vx / step });
+    distance += step;
+    previous = p;
+    if (distance >= length) break;
   }
-  path.setAttribute('d', d);
+
+  const left = [], right = [];
+  for (const { point, distance: along, nx, ny } of samples) {
+    const t = along / distance;
+    const width = Math.min(13, start.size * .06) * Math.sin(Math.PI * t) * (1 - .5 * t);
+    // Let the tail steer just the leading edge through tight turns.
+    const follow = (1 - t) ** 2;
+    const x = point.x - head.x + tailX * follow;
+    const y = point.y - head.y + tailY * follow;
+    left.push([x + nx * width, y + ny * width]);
+    right.push([x - nx * width, y - ny * width]);
+  }
+  left.push([previous.x - head.x, previous.y - head.y]);
+  path.setAttribute('d', 'M' + left.concat(right.reverse()).join('L') + 'Z');
+  return mix;
+}
+
+function clearTrail(path: SVGPathElement, stage: HTMLElement) {
+  path.removeAttribute('d');
+  stage.style.removeProperty('--sweep-transform');
+  stage.style.removeProperty('--sweep-opacity');
 }
 
 export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Window & typeof globalThis) {
@@ -137,17 +181,14 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
 
   // Only check for overlap after scrolling settles. Keep the plane visible
   // in open space but let readers see through it over copy or controls.
-  function overlapsContent(x: number, y: number, radius: number) {
-    const stageBox = stage.getBoundingClientRect();
-    const cx = x + stageBox.left;
-    const cy = y + stageBox.top;
+  function overlapsContent(bounds: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>) {
     const content = page.querySelectorAll(
       '.demo :is(button,input,h2,p,h3,dl,code,.controls), .launch :is(h2,p,code), .resources :is(a > *, .btn)',
     );
     for (const element of content) {
       for (const rect of element.getClientRects()) {
-        if (cx + radius > rect.left && cx - radius < rect.right &&
-            cy + radius > rect.top && cy - radius < rect.bottom) return true;
+        if (bounds.right > rect.left && bounds.left < rect.right &&
+            bounds.bottom > rect.top && bounds.top < rect.bottom) return true;
       }
     }
     return false;
@@ -202,11 +243,20 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
     const dx = current.x - route[0].x;
     const dy = current.y - route[0].y;
     const scale = current.size / route[0].size;
-    node.style.opacity = !frame && cue >= route[1].cue && overlapsContent(current.x, current.y, current.size * .6) ? '.18' : '';
+    const settled = !frame && cue >= route[1].cue;
+    const origin = settled && stage.getBoundingClientRect();
+    const radius = current.size * .6;
+    node.style.opacity = origin && overlapsContent({
+      left: origin.left + current.x - radius, right: origin.left + current.x + radius,
+      top: origin.top + current.y - radius, bottom: origin.top + current.y + radius,
+    }) ? '.18' : '';
     node.style.transform = cue === 0 ? '' :
       `translate3d(${dx}px,${dy}px,0) perspective(600px) rotate(${angle}deg) scale(${scale}) rotateX(${bank}deg) rotate(-165deg)`;
-    if (cue) drawTrail(trail, route, cue);
-    else trail.removeAttribute('d');
+    if (cue) {
+      const mix = drawTrail(trail, stage, route, cue, angle);
+      const dim = node.style.opacity || (settled && overlapsContent(trail.getBoundingClientRect()));
+      trail.setAttribute('opacity', String(dim ? mix * .18 : mix));
+    } else clearTrail(trail, stage);
   }
 
   function schedule() {
@@ -228,7 +278,7 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
     view.removeEventListener('resize', resize);
     node.style.removeProperty('transform');
     node.style.removeProperty('opacity');
-    trail.removeAttribute('d');
+    clearTrail(trail, stage);
   }
 
   function configure() {

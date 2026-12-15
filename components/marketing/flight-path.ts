@@ -30,11 +30,11 @@ export function flightRoute(layout: Layout, viewportHeight = Infinity) {
 
   const route = [
     // The glider points 15 degrees below the leftward horizontal.
-    point(0, .73, height * .39, -.10, width * .10 * Math.tan(Math.PI / 12), width * .30),
-    point(height * .18, .64, height * .51, -.094, height * .20, cruise * 1.65),
-    point(height * .35, .59, height * .71, -.09, height * .18, cruise * 1.28),
-    point(height * .51, .42, height * .84, -.32, height * .04, cruise),
-    point(height * .69, .17, height * .96, 0, height * .32, cruise * .74),
+    point(0, .50, height * .39, -.10, width * .10 * Math.tan(Math.PI / 12), width * .30),
+    point(height * .18, .42, height * .51, -.065, height * .20, cruise * 1.65),
+    point(height * .35, .37, height * .71, -.06, height * .18, cruise * 1.28),
+    point(height * .51, .28, height * .84, -.17, height * .04, cruise),
+    point(height * .69, .17, height * .96, 0, height * .42, cruise * .74),
     // Let the plane dip into the steps, lift, then dive through the demo.
     point(height * .9, .53, height * .98, .51, -height * .11, cruise),
     point(height + 75, .87, height + 86, 0, 330, cruise * 1.1),

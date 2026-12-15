@@ -71,14 +71,15 @@
 }
 .btn.primary:hover { box-shadow: 0 6px 21px #ce001941; filter: brightness(1.08); }
 
-.hero { position: relative; min-height: min(64vw, 860px); padding-top: min(7vw, 94px); }
-.intro { position: relative; z-index: 1; width: 57%; }
-.hero h1 { font-size: clamp(3rem, 6.85vw, 5.75rem); }
-.intro p { margin: 1.25em 0 .58em; max-width: 21em; font-size: clamp(1.2rem, 2.12vw, 1.8rem); }
-.intro strong { font-size: clamp(1.06rem, 1.91vw, 1.65rem); font-weight: 650; }
+.hero { position: relative; padding-top: clamp(2rem, 3.8vw, 3.5rem); }
+.intro { position: relative; z-index: 1; text-align: center; }
+.intro .actions { justify-content: center; }
+.hero h1 { font-size: clamp(3rem, 6vw, 5rem); }
+.intro p { margin: 1em auto .58em; max-width: 32em; font-size: clamp(1.2rem, 1.8vw, 1.5rem); }
+.intro strong { font-size: clamp(1.06rem, 1.6vw, 1.35rem); font-weight: 650; }
 .flight {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  height: min(36vw, 30rem);
   pointer-events: none;
 }
 .flight::before {
@@ -104,7 +105,7 @@
   position: absolute;
   inset: 39% 0 auto;
   margin-top: -3.5625%;
-  transform-origin: 85.9% 0;
+  transform-origin: 62.9% 0;
   transform: var(--sweep-transform, none);
   opacity: var(--sweep-opacity, 1);
   height: 61%;
@@ -124,7 +125,7 @@
   width: 30%;
   aspect-ratio: 1.5;
   top: 39%;
-  left: 73%;
+  left: 50%;
   translate: -50% -50%;
   transition: opacity .16s ease-out;
   background: url('/glider.svg') center / contain no-repeat;
@@ -301,9 +302,18 @@
 .architecture svg { font-family: var(--font-sans); }
 .architecture code { font-family: var(--font-mono); }
 
+/* Leave room for the centered plane on shorter laptop screens. */
+@media (min-width: 961px) and (max-height: 920px) {
+  .hero { padding-top: 1rem; }
+  .hero h1 { font-size: clamp(3rem, min(6vw, 8vh), 5rem); }
+  .intro p { font-size: 1.2rem; margin-top: .75em; }
+  .intro .actions { margin-top: 1.15rem; }
+  .flight { height: min(32vw, 25rem); }
+}
+
 @media (max-width: 960px) {
   .marketing { --gutter: 5vw; }
-  .hero { min-height: max(66vw, 565px); }
+  .flight { height: 42vw; }
   .intro p { font-size: 1.12rem; }
   .intro .btn { padding-inline: 1em; }
   .steps button { padding-inline: 3%; }
@@ -319,10 +329,10 @@
   .hero { padding-top: 1.75rem; min-height: 0; }
   .intro { width: 100%; }
   .hero h1 { font-size: clamp(2.5rem, 11.6vw, 4.25rem); }
-  .intro p { margin: 1rem 0 .6rem; max-width: 26rem; }
+  .intro p { margin: 1rem auto .6rem; max-width: 26rem; }
   .actions { margin-top: 1.3rem; }
   .btn { font-size: .97rem; gap: .45rem; }
-  .flight { position: relative; margin: -.25rem -5vw 0; height: 75vw; }
+  .flight { margin: 0 -5vw; height: 61vw; }
   .steps > svg { height: 3.2rem; }
   .steps button span { width: 2.65rem; height: 2.65rem; font-size: 1.2rem; margin-bottom: .85rem; }
   .steps { margin-inline: 3%; }

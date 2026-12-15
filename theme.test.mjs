@@ -24,19 +24,30 @@ test('swiping distinguishes taps from gestures and stops at both ends', () => {
 const wide = { width: 1265, height: 819, panelTop: 1060, panelBottom: 1440, launch: 1670, resources: 2260, landing: 2918 };
 const phone = { width: 375, height: 293, panelTop: 493, panelBottom: 1060, launch: 1200, resources: 1638, landing: 2169 };
 
-for (const layout of [wide, phone]) {
-  test(`launch points inward and travels left at ${layout.width}px`, () => {
+// Keep the taller layouts for regression coverage alongside the centered hero.
+function shorterStage(layout, height) {
+  const offset = layout.height - height;
+  const result = { ...layout, height };
+  for (const key of ['panelTop', 'panelBottom', 'launch', 'resources', 'landing']) {
+    result[key] -= offset;
+  }
+  return result;
+}
+
+for (const layout of [wide, phone, shorterStage(wide, 480), shorterStage(wide, 400), shorterStage(phone, 229)]) {
+  test(`launch starts centered and travels left at ${layout.width} × ${layout.height}`, () => {
     const route = flightRoute(layout);
     const start = sampleFlight(route, 0);
     const first = sampleFlight(route, 1);
     const heading = Math.atan2(first.y - start.y, first.x - start.x) * 180 / Math.PI;
-    assert.ok(start.x > layout.width * .7 && Math.abs(heading - 165) < 2);
+    assert.equal(start.x, layout.width / 2);
+    assert.ok(Math.abs(heading - 165) < 2);
     for (let cue = 1; cue < layout.height * .65; cue++) {
       assert.ok(sampleFlight(route, cue).x < sampleFlight(route, cue - 1).x);
     }
   });
 
-  test(`long glides curve between turns at ${layout.width}px`, () => {
+  test(`long glides curve between turns at ${layout.width} × ${layout.height}`, () => {
     const route = flightRoute(layout);
     for (let i = 1; i < route.length; i++) {
       const a = route[i - 1];
@@ -54,7 +65,7 @@ for (const layout of [wide, phone]) {
     }
   });
 
-  test(`flight crosses the page beyond the hero at ${layout.width}px`, () => {
+  test(`flight crosses the page beyond the hero at ${layout.width} × ${layout.height}`, () => {
     const route = flightRoute(layout);
     for (let i = 1; i < route.length; i++) assert.ok(route[i].cue > route[i - 1].cue);
     const at = cue => sampleFlight(route, cue);

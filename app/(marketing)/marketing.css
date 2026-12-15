@@ -195,6 +195,42 @@
 .route.pass svg:first-child { left: calc(100% - 51px); }
 .route svg:nth-child(2) { margin-left: calc(50% - 12px); }
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes outcall-enter {
+    from { opacity: 0; translate: 0 12px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  .intro > strong { display: block; }
+  .intro > *, .architecture > div:first-child > * {
+    animation: outcall-enter .38s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  .intro > :nth-child(2), .architecture > div:first-child > h1 { animation-delay: 50ms; }
+  .intro > :nth-child(3), .architecture > div:first-child > h1 + p { animation-delay: 100ms; }
+  .intro .actions, .architecture .actions { animation-delay: 150ms; }
+
+  /* Keep the scroll-linked plane and its measurement anchors stationary. */
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    .launch .terminal, .resources a:not(.btn), .architecture section > div {
+      animation: outcall-enter linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+    .resources a:focus-visible, .architecture section > div:focus-within { animation: none; }
+  }
+
+  .steps button span { transition: scale .26s cubic-bezier(.2, 1.5, .4, 1), box-shadow .2s; }
+  .steps button:not([aria-pressed=true]):is(:hover, :focus-visible) span { scale: 1.09; }
+  .policy h2, .verdict h3 { animation: outcall-enter .2s ease-out; }
+  .switch::after { margin-left: calc(100% - 1em); transition: margin-left .18s ease-out; }
+
+  .marketing .btn { transition-property: background-color, color, box-shadow, translate, filter; }
+  .btn:is(:hover, :focus-visible) { translate: 0 -2px; }
+  .btn:active { translate: 0 1px; }
+  .actions a svg, .resources a > svg, .site-end a > svg { transition: translate .2s ease-out; }
+  .actions a:is(:hover, :focus-visible) svg, .resources a:is(:hover, :focus-visible) > svg { translate: 4px 0; }
+  .site-end a[href="#top"]:is(:hover, :focus-visible) svg { translate: 3px -3px; }
+  .controls button svg { transition: rotate .3s ease-out; }
+  .controls button:is(:hover, :focus-visible) svg { rotate: -65deg; }
+
   .route svg:first-child { animation: request .75s ease-out; }
   @keyframes request { from { left: 0; } }
 }

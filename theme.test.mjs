@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { toggleGrant, swipeStep } from './components/marketing/demo-state.ts';
-import { bankAngle, bindFlight, flightRoute, sampleFlight } from './components/marketing/flight-path.ts';
+import { bankAngle, bindFlight, restingRibbon, flightRoute, sampleFlight } from './components/marketing/flight-path.ts';
 
 test('a custom grant belongs to the selected agent and can be revoked independently', () => {
   const initial = { Codex: [], 'Claude Code': [] };
@@ -156,7 +156,7 @@ for (const [layout, top, height] of [[landscape, 478, 375], [landscape, 478, 320
     view.scrollY = Math.floor(start);
     flight.render(1);
     assert.equal(plane.style.transform, '');
-    assert.equal(trail.d, undefined);
+    assert.equal(trail.d, restingRibbon);
     const end = pageHeight - height;
     let time = 1;
     function scrollTo(yPos) {
@@ -164,13 +164,15 @@ for (const [layout, top, height] of [[landscape, 478, 375], [landscape, 478, 320
       view.dispatchEvent(new Event('scroll'));
       flight.render(time += 1000 / 60);
       assert.ok(trail.d);
-      const y = top + Number(trail.transform.split(' ')[1].slice(0, -1)) - view.scrollY;
+      const y = top + layout.height * .39 + Number(trail.transform.split(' ')[1].slice(0, -1)) * layout.width / 1000 - view.scrollY;
       assert.ok(y > 30 && y < height - 30, `y=${y} at scroll ${view.scrollY}`);
     }
     while (view.scrollY < end) scrollTo(Math.min(end, view.scrollY + 50));
     flight.resize();
     flight.render(time += 16);
-    assert.equal(trail.transform, `translate(${layout.width * .72} ${layout.landing})`);
+    const [x, y] = trail.transform.slice(10, -1).split(' ').map(Number);
+    assert.ok(Math.abs(x - 220) < .001);
+    assert.ok(Math.abs(y * layout.width / 1000 + layout.height * .39 - layout.landing) < .001);
     while (view.scrollY > start + 50) scrollTo(view.scrollY - 50);
     flight.dispose();
   });
@@ -190,9 +192,8 @@ test('the plane follows scroll and stops immediately on reduced motion or cleanu
   assert.notEqual(plane.style.transform, original);
   assert.match(trail.d, /^M.+L.+Z$/);
   assert.doesNotMatch(trail.d, /NaN|Infinity/);
-  const sweep = plane.parentElement.style;
-  assert.ok(Number(sweep['--sweep-opacity']) < 1);
-  assert.ok(sweep['--sweep-transform'].includes('translate'));
+  assert.notEqual(trail.d, restingRibbon);
+  assert.equal(trail.opacity, '1');
   const ribbon = trail.d;
   const opacity = Number(trail.opacity);
   assert.equal(plane.style.opacity, '');
@@ -207,14 +208,14 @@ test('the plane follows scroll and stops immediately on reduced motion or cleanu
   view.dispatchEvent(new Event('scroll'));
   flight.render(25);
   assert.notEqual(trail.d, ribbon);
-  assert.equal(sweep['--sweep-opacity'], '0');
   assert.equal(plane.style.opacity, '.18');
   view.scrollY = 0;
   resize();
   flight.render(33);
   assert.equal(plane.style.transform, original);
-  assert.equal(sweep['--sweep-transform'], undefined);
-  assert.equal(sweep['--sweep-opacity'], undefined);
+  assert.equal(trail.d, restingRibbon);
+  assert.equal(trail.transform, undefined);
+  assert.equal(trail.opacity, undefined);
   assert.equal(plane.style.opacity, '');
   view.dispatchEvent(new Event('scroll'));
   media.matches = true;
@@ -222,10 +223,31 @@ test('the plane follows scroll and stops immediately on reduced motion or cleanu
   assert.equal(flight.render, undefined);
   assert.equal(plane.style.transform, undefined);
   assert.equal(plane.style.opacity, undefined);
-  assert.equal(trail.d, undefined);
+  assert.equal(trail.d, restingRibbon);
   dispose();
   media.matches = false;
   media.dispatchEvent(new Event('change'));
   view.dispatchEvent(new Event('scroll'));
   assert.equal(flight.render, undefined);
+});
+
+test('the first pixel of scroll retains the full resting swish', () => {
+  for (const layout of [shorterStage(wide, 400), shorterStage(phone, 229)]) {
+    const flight = flightFixture(layout, 0, 800);
+    const { media, view, trail } = flight;
+    media.matches = false;
+    media.dispatchEvent(new Event('change'));
+    flight.render(1);
+    assert.equal(trail.d, restingRibbon);
+    const span = d => {
+      const xs = d.slice(1, -1).split('L').map(pair => Number(pair.split(',')[0]));
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    view.scrollY = 1;
+    flight.resize();
+    flight.render(17);
+    assert.equal(trail.opacity, '1');
+    assert.ok(Math.abs(span(trail.d) / span(restingRibbon) - 1) < .05);
+    flight.dispose();
+  }
 });

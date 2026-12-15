@@ -98,22 +98,11 @@
   }
 }
 .dark .flight::before, .dark .masthead::before { opacity: .48; }
-/* The tail is 57/480 of the glider width above its centre. Keep the
-   sweep separate from the wide-screen fade on the waves. */
-.flight::after {
-  content: '';
-  position: absolute;
-  inset: 39% 0 auto;
-  margin-top: -3.5625%;
-  transform-origin: 62.9% 0;
-  transform: var(--sweep-transform, none);
-  opacity: var(--sweep-opacity, 1);
-  height: 61%;
-  background: url('/ribbon.svg') center / 100% 100% no-repeat;
-}
 .wake {
   position: absolute;
-  inset: 0 auto auto 0;
+  top: 39%;
+  left: 0;
+  width: 100%;
   overflow: visible;
   color: var(--accent);
   opacity: .8;

@@ -25,6 +25,17 @@ const wide = { width: 1265, height: 819, panelTop: 1060, panelBottom: 1440, laun
 const phone = { width: 375, height: 293, panelTop: 493, panelBottom: 1060, launch: 1200, resources: 1638, landing: 2169 };
 
 for (const layout of [wide, phone]) {
+  test(`launch points inward and travels left at ${layout.width}px`, () => {
+    const route = flightRoute(layout);
+    const start = sampleFlight(route, 0);
+    const first = sampleFlight(route, 1);
+    const heading = Math.atan2(first.y - start.y, first.x - start.x) * 180 / Math.PI;
+    assert.ok(start.x > layout.width * .7 && Math.abs(heading - 165) < 2);
+    for (let cue = 1; cue < layout.height * .65; cue++) {
+      assert.ok(sampleFlight(route, cue).x < sampleFlight(route, cue - 1).x);
+    }
+  });
+
   test(`long glides curve between turns at ${layout.width}px`, () => {
     const route = flightRoute(layout);
     for (let i = 1; i < route.length; i++) {
@@ -125,7 +136,7 @@ for (const [layout, top, height] of [[landscape, 478, 375], [landscape, 478, 320
     const { view, media, trail, plane, pageHeight } = flight;
     media.matches = false;
     media.dispatchEvent(new Event('change'));
-    const start = top + layout.height * .516667 - height * .8;
+    const start = top + layout.height * .39 - height * .8;
     view.scrollY = Math.floor(start);
     flight.render(1);
     assert.equal(plane.style.transform, '');

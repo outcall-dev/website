@@ -110,12 +110,11 @@
   z-index: 2;
   width: 32%;
   aspect-ratio: 1.5;
-  top: 51.6667%;
-  left: 72%;
-  translate: -29.8% -99%;
-  transform-origin: 29.8% 99%;
+  top: 39%;
+  left: 77%;
+  translate: -50% -50%;
   transition: opacity .16s ease-out;
-  background: url('/plane.svg') center / contain no-repeat;
+  background: url('/glider.svg') center / contain no-repeat;
   filter: drop-shadow(4px 24px 18px #3a326c36) drop-shadow(-8px 18px 30px #fc305322);
 }
 

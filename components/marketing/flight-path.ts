@@ -29,11 +29,11 @@ export function flightRoute(layout: Layout, viewportHeight = Infinity) {
     ({ cue, x: x * width, y, dx: dx * width, dy, size });
 
   const route = [
-    // Lift off from the painted ribbon and follow its bend to the left.
-    point(0, .72, height * .516667, .08, -width * .075, width * (width <= 740 ? .37 : .32)),
-    point(height * .18, .81, height * .47, .08, height * .05, cruise * 1.65),
-    point(height * .35, .80, height * .67, -.15, height * .24, cruise * 1.28),
-    point(height * .51, .58, height * .83, -.39, height * .05, cruise),
+    // The glider points 15 degrees below the leftward horizontal.
+    point(0, .77, height * .39, -.13, width * .13 * Math.tan(Math.PI / 12), width * (width <= 740 ? .37 : .32)),
+    point(height * .18, .64, height * .51, -.094, height * .20, cruise * 1.65),
+    point(height * .35, .59, height * .71, -.09, height * .18, cruise * 1.28),
+    point(height * .51, .42, height * .84, -.32, height * .04, cruise),
     point(height * .69, .17, height * .96, 0, height * .32, cruise * .74),
     // Let the plane dip into the steps, lift, then dive through the demo.
     point(height * .9, .53, height * .98, .51, -height * .11, cruise),
@@ -59,12 +59,10 @@ export function flightRoute(layout: Layout, viewportHeight = Infinity) {
   const weight = Math.min(.65, Math.max(0, (700 - viewportHeight) / 400));
   if (weight) {
     const start = route[0].y;
-    for (const point of route.slice(2, -1)) {
+    for (const point of route.slice(1, -1)) {
       const vertical = landing * (point.y - start) / (landing - start);
       point.cue += weight * (vertical - point.cue);
     }
-    // The opening loop rises before descending, so time it as one turn.
-    route[1].cue = route[2].cue / 2;
   }
   // Express the handles as velocities per scroll pixel. Adjacent spans
   // share the same velocity even if their scroll durations differ.
@@ -168,9 +166,9 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
     }, view.innerHeight);
     maxScroll = Math.max(1, page.getBoundingClientRect().height - view.innerHeight);
     // On short screens the artwork starts below the fold. Hold the original
-    // pose until the tail comes into view, then use the remaining scroll.
-    const tail = top + view.scrollY + route[0].y;
-    takeoff = Math.min(maxScroll - 1, Math.max(0, tail - view.innerHeight * .8));
+    // pose until the plane comes into view, then use the remaining scroll.
+    const originY = top + view.scrollY + route[0].y;
+    takeoff = Math.min(maxScroll - 1, Math.max(0, originY - view.innerHeight * .8));
     needsLayout = false;
   }
 
@@ -204,12 +202,9 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
     const dx = current.x - route[0].x;
     const dy = current.y - route[0].y;
     const scale = current.size / route[0].size;
-    // Align the SVG nose with the roll axis. Pivot at its tail at rest
-    // and near its centre in flight.
-    const centre = Math.min(1, cue / route[1].cue);
-    node.style.opacity = !frame && centre === 1 && overlapsContent(current.x, current.y, current.size * .6) ? '.18' : '';
+    node.style.opacity = !frame && cue >= route[1].cue && overlapsContent(current.x, current.y, current.size * .6) ? '.18' : '';
     node.style.transform = cue === 0 ? '' :
-      `translate3d(${dx}px,${dy}px,0) perspective(600px) rotate(${angle}deg) scale(${scale}) rotateX(${bank}deg) rotate(43deg) translate(${-30 * centre}%,${45 * centre}%)`;
+      `translate3d(${dx}px,${dy}px,0) perspective(600px) rotate(${angle}deg) scale(${scale}) rotateX(${bank}deg) rotate(-165deg)`;
     if (cue) drawTrail(trail, route, cue);
     else trail.removeAttribute('d');
   }

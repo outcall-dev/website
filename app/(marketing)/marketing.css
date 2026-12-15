@@ -85,7 +85,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/ribbon.svg') center / 100% 100% no-repeat;
+  background: url('/hero-waves.svg') center / 100% 100% no-repeat;
   --ribbon-bottom: linear-gradient(to bottom, #000 88%, transparent 100%);
   mask-image: var(--ribbon-bottom);
 }
@@ -97,6 +97,16 @@
   }
 }
 .dark .flight::before, .dark .masthead::before { opacity: .48; }
+/* The tail is 57/480 of the glider width above its centre. Keep the
+   sweep separate from the wide-screen fade on the waves. */
+.flight::after {
+  content: '';
+  position: absolute;
+  inset: 39% 0 auto;
+  margin-top: -3.5625%;
+  height: 61%;
+  background: url('/ribbon.svg') center / 100% 100% no-repeat;
+}
 .wake {
   position: absolute;
   inset: 0 auto auto 0;
@@ -108,10 +118,10 @@
 .plane {
   position: absolute;
   z-index: 2;
-  width: 32%;
+  width: 30%;
   aspect-ratio: 1.5;
   top: 39%;
-  left: 77%;
+  left: 73%;
   translate: -50% -50%;
   transition: opacity .16s ease-out;
   background: url('/glider.svg') center / contain no-repeat;
@@ -310,7 +320,6 @@
   .actions { margin-top: 1.3rem; }
   .btn { font-size: .97rem; gap: .45rem; }
   .flight { position: relative; margin: -.25rem -5vw 0; height: 75vw; }
-  .plane { width: 37%; }
   .steps > svg { height: 3.2rem; }
   .steps button span { width: 2.65rem; height: 2.65rem; font-size: 1.2rem; margin-bottom: .85rem; }
   .steps { margin-inline: 3%; }

@@ -30,7 +30,7 @@ export function flightRoute(layout: Layout, viewportHeight = Infinity) {
 
   const route = [
     // The glider points 15 degrees below the leftward horizontal.
-    point(0, .77, height * .39, -.13, width * .13 * Math.tan(Math.PI / 12), width * (width <= 740 ? .37 : .32)),
+    point(0, .73, height * .39, -.10, width * .10 * Math.tan(Math.PI / 12), width * .30),
     point(height * .18, .64, height * .51, -.094, height * .20, cruise * 1.65),
     point(height * .35, .59, height * .71, -.09, height * .18, cruise * 1.28),
     point(height * .51, .42, height * .84, -.32, height * .04, cruise),

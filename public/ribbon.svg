@@ -1,26 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="gauze" x2="1" y2=".24">
-      <stop stop-color="#f75070" stop-opacity=".08"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#859fdf" stop-opacity=".5"/>
+    <linearGradient id="silk" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#ffabb9" stop-opacity="0"/>
+      <stop offset=".34" stop-color="#ff889b" stop-opacity=".58"/>
+      <stop offset=".72" stop-color="#ff536e"/>
+      <stop offset="1" stop-color="#bb001d"/>
     </linearGradient>
-    <linearGradient id="loop" x1="0" x2=".9" y1=".4" y2=".65">
-      <stop stop-color="#ffabb9"/><stop offset=".4" stop-color="#ff7187"/><stop offset=".76" stop-color="#ffbdc9"/><stop offset="1" stop-color="#eb0025"/>
+    <linearGradient id="fold" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#d60024"/>
+      <stop offset=".37" stop-color="#ff6179"/>
+      <stop offset=".67" stop-color="#ffacb7"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="face" x1="0" x2=".96" y1=".6" y2=".46">
-      <stop stop-color="#fd334f" stop-opacity=".06"/><stop offset=".2" stop-color="#ffa5b4"/><stop offset=".48" stop-color="#fa173f"/><stop offset=".84" stop-color="#ea0025"/><stop offset="1" stop-color="#8f0019"/>
-    </linearGradient>
-    <linearGradient id="back" x2=".95" y2=".15">
-      <stop stop-color="#a50016"/><stop offset=".35" stop-color="#fa0b37"/><stop offset=".7" stop-color="#ffb5c3"/><stop offset="1" stop-color="#e50026"/>
+    <linearGradient id="edge" x1="0" x2=".95" y1=".9" y2=".6">
+      <stop stop-color="#ff7183" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#f50936"/>
+      <stop offset="1" stop-color="#b50021"/>
     </linearGradient>
   </defs>
-  <g stroke="#fff" stroke-width="1">
-    <path fill="url(#gauze)" d="M0 525C320 380 453 654 770 408Q918 283 1000 308V600H0Z" opacity=".55"/>
-    <path fill="url(#gauze)" d="M0 558C295 382 480 647 777 440Q900 366 1000 384V600H0Z" opacity=".75"/>
-    <path fill="url(#gauze)" d="M0 585C308 398 471 602 799 471Q933 430 1000 401V600H0Z"/>
-  </g>
-  <path fill="url(#back)" d="M879 207C994 171 965 297 836 338L784 312C908 306 992 181 879 218Z"/>
-  <path fill="url(#loop)" d="M935 255C890 342 593 280 629 408C647 469 745 443 635 509C782 482 700 423 693 397C674 337 911 368 935 255Z"/>
-  <path fill="#fff" opacity=".42" d="M907 292C835 360 581 299 658 423C685 454 726 455 635 509C746 458 670 443 664 412C608 311 844 357 907 292Z"/>
-  <path fill="url(#face)" d="M724 456C688 552 290 430 101 600H172C299 491 699 574 724 456Z"/>
-  <path fill="#fff" opacity=".52" d="M706 481C624 545 282 445 129 600C296 450 625 551 706 481Z"/>
+  <path fill="url(#silk)" d="M859 0C1030 46 971 217 570 278C398 304 235 299 90 272C350 347 823 329 948 157C992 96 964 20 859 0Z"/>
+  <path fill="url(#fold)" d="M859 0C996 56 949 184 680 256C885 215 974 144 968 95C963 49 919 11 859 0Z"/>
+  <path fill="url(#edge)" d="M968 95C979 254 388 344 90 272C338 341 980 272 968 95Z"/>
 </svg>

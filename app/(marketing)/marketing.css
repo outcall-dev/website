@@ -71,21 +71,22 @@
 }
 .btn.primary:hover { box-shadow: 0 6px 21px #ce001941; filter: brightness(1.08); }
 
-.hero { position: relative; min-height: min(64vw, 860px); padding-top: min(7vw, 94px); }
-.intro { position: relative; z-index: 1; width: 57%; }
-.hero h1 { font-size: clamp(3rem, 6.85vw, 5.75rem); }
-.intro p { margin: 1.25em 0 .58em; max-width: 21em; font-size: clamp(1.2rem, 2.12vw, 1.8rem); }
-.intro strong { font-size: clamp(1.06rem, 1.91vw, 1.65rem); font-weight: 650; }
+.hero { position: relative; padding-top: clamp(2rem, 3.8vw, 3.5rem); }
+.intro { position: relative; z-index: 1; text-align: center; }
+.intro .actions { justify-content: center; }
+.hero h1 { font-size: clamp(3rem, 6vw, 5rem); }
+.intro p { margin: 1em auto .58em; max-width: 32em; font-size: clamp(1.2rem, 1.8vw, 1.5rem); }
+.intro strong { font-size: clamp(1.06rem, 1.6vw, 1.35rem); font-weight: 650; }
 .flight {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  height: min(36vw, 30rem);
   pointer-events: none;
 }
 .flight::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/ribbon.svg') center / 100% 100% no-repeat;
+  background: url('/hero-waves.svg') center / 100% 100% no-repeat;
   --ribbon-bottom: linear-gradient(to bottom, #000 88%, transparent 100%);
   mask-image: var(--ribbon-bottom);
 }
@@ -99,23 +100,24 @@
 .dark .flight::before, .dark .masthead::before { opacity: .48; }
 .wake {
   position: absolute;
-  inset: 0 auto auto 0;
+  top: 39%;
+  left: 0;
+  width: 100%;
   overflow: visible;
   color: var(--accent);
-  opacity: .52;
+  opacity: .8;
   z-index: 1;
 }
 .plane {
   position: absolute;
   z-index: 2;
-  width: 32%;
+  width: 18%;
   aspect-ratio: 1.5;
-  top: 51.6667%;
-  left: 72%;
-  translate: -29.8% -99%;
-  transform-origin: 29.8% 99%;
+  top: 39%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(15deg);
   transition: opacity .16s ease-out;
-  background: url('/plane.svg') center / contain no-repeat;
+  background: url('/glider.svg') center / contain no-repeat;
   filter: drop-shadow(4px 24px 18px #3a326c36) drop-shadow(-8px 18px 30px #fc305322);
 }
 
@@ -195,6 +197,42 @@
 .route.pass svg:first-child { left: calc(100% - 51px); }
 .route svg:nth-child(2) { margin-left: calc(50% - 12px); }
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes outcall-enter {
+    from { opacity: 0; translate: 0 12px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  .intro > strong { display: block; }
+  .intro > *, .architecture > div:first-child > * {
+    animation: outcall-enter .38s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  .intro > :nth-child(2), .architecture > div:first-child > h1 { animation-delay: 50ms; }
+  .intro > :nth-child(3), .architecture > div:first-child > h1 + p { animation-delay: 100ms; }
+  .intro .actions, .architecture .actions { animation-delay: 150ms; }
+
+  /* Keep the scroll-linked plane and its measurement anchors stationary. */
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    .launch .terminal, .resources a:not(.btn), .architecture section > div {
+      animation: outcall-enter linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+    .resources a:focus-visible, .architecture section > div:focus-within { animation: none; }
+  }
+
+  .steps button span { transition: scale .26s cubic-bezier(.2, 1.5, .4, 1), box-shadow .2s; }
+  .steps button:not([aria-pressed=true]):is(:hover, :focus-visible) span { scale: 1.09; }
+  .policy h2, .verdict h3 { animation: outcall-enter .2s ease-out; }
+  .switch::after { margin-left: calc(100% - 1em); transition: margin-left .18s ease-out; }
+
+  .marketing .btn { transition-property: background-color, color, box-shadow, translate, filter; }
+  .btn:is(:hover, :focus-visible) { translate: 0 -2px; }
+  .btn:active { translate: 0 1px; }
+  .actions a svg, .resources a > svg, .site-end a > svg { transition: translate .2s ease-out; }
+  .actions a:is(:hover, :focus-visible) svg, .resources a:is(:hover, :focus-visible) > svg { translate: 4px 0; }
+  .site-end a[href="#top"]:is(:hover, :focus-visible) svg { translate: 3px -3px; }
+  .controls button svg { transition: rotate .3s ease-out; }
+  .controls button:is(:hover, :focus-visible) svg { rotate: -65deg; }
+
   .route svg:first-child { animation: request .75s ease-out; }
   @keyframes request { from { left: 0; } }
 }
@@ -253,9 +291,18 @@
 .architecture svg { font-family: var(--font-sans); }
 .architecture code { font-family: var(--font-mono); }
 
+/* Leave room for the centered plane on shorter laptop screens. */
+@media (min-width: 961px) and (max-height: 920px) {
+  .hero { padding-top: 1rem; }
+  .hero h1 { font-size: clamp(3rem, min(6vw, 8vh), 5rem); }
+  .intro p { font-size: 1.2rem; margin-top: .75em; }
+  .intro .actions { margin-top: 1.15rem; }
+  .flight { height: min(32vw, 25rem); }
+}
+
 @media (max-width: 960px) {
   .marketing { --gutter: 5vw; }
-  .hero { min-height: max(66vw, 565px); }
+  .flight { height: 42vw; }
   .intro p { font-size: 1.12rem; }
   .intro .btn { padding-inline: 1em; }
   .steps button { padding-inline: 3%; }
@@ -271,11 +318,10 @@
   .hero { padding-top: 1.75rem; min-height: 0; }
   .intro { width: 100%; }
   .hero h1 { font-size: clamp(2.5rem, 11.6vw, 4.25rem); }
-  .intro p { margin: 1rem 0 .6rem; max-width: 26rem; }
+  .intro p { margin: 1rem auto .6rem; max-width: 26rem; }
   .actions { margin-top: 1.3rem; }
   .btn { font-size: .97rem; gap: .45rem; }
-  .flight { position: relative; margin: -.25rem -5vw 0; height: 75vw; }
-  .plane { width: 37%; }
+  .flight { margin: 0 -5vw; height: 61vw; }
   .steps > svg { height: 3.2rem; }
   .steps button span { width: 2.65rem; height: 2.65rem; font-size: 1.2rem; margin-bottom: .85rem; }
   .steps { margin-inline: 3%; }

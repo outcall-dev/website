@@ -29,12 +29,12 @@ export function flightRoute(layout: Layout, viewportHeight = Infinity) {
     ({ cue, x: x * width, y, dx: dx * width, dy, size });
 
   const route = [
-    // Lift off from the painted ribbon and follow its bend to the left.
-    point(0, .72, height * .516667, .08, -width * .075, width * (width <= 740 ? .37 : .32)),
-    point(height * .18, .81, height * .47, .08, height * .05, cruise * 1.65),
-    point(height * .35, .80, height * .67, -.15, height * .24, cruise * 1.28),
-    point(height * .51, .58, height * .83, -.39, height * .05, cruise),
-    point(height * .69, .17, height * .96, 0, height * .32, cruise * .74),
+    // Start level with the ribbon before banking down to the left.
+    point(0, .50, height * .39, -.10, 0, width * .18),
+    point(height * .18, .42, height * .51, -.065, height * .20, cruise * 1.65),
+    point(height * .35, .37, height * .71, -.06, height * .18, cruise * 1.28),
+    point(height * .51, .28, height * .84, -.17, height * .04, cruise),
+    point(height * .69, .17, height * .96, 0, height * .42, cruise * .74),
     // Let the plane dip into the steps, lift, then dive through the demo.
     point(height * .9, .53, height * .98, .51, -height * .11, cruise),
     point(height + 75, .87, height + 86, 0, 330, cruise * 1.1),
@@ -59,12 +59,10 @@ export function flightRoute(layout: Layout, viewportHeight = Infinity) {
   const weight = Math.min(.65, Math.max(0, (700 - viewportHeight) / 400));
   if (weight) {
     const start = route[0].y;
-    for (const point of route.slice(2, -1)) {
+    for (const point of route.slice(1, -1)) {
       const vertical = landing * (point.y - start) / (landing - start);
       point.cue += weight * (vertical - point.cue);
     }
-    // The opening loop rises before descending, so time it as one turn.
-    route[1].cue = route[2].cue / 2;
   }
   // Express the handles as velocities per scroll pixel. Adjacent spans
   // share the same velocity even if their scroll durations differ.
@@ -108,17 +106,65 @@ export function bankAngle(route: Waypoint[], cue: number) {
   return 44 * Math.tanh(Math.atan2(Math.sin(turn), Math.cos(turn)) * 1.65) * fade;
 }
 
-function drawTrail(path: SVGPathElement, route: Waypoint[], cue: number) {
-  const head = sampleFlight(route, cue);
-  path.setAttribute('transform', `translate(${head.x} ${head.y})`);
-  let d = 'M0 0';
-  // Limit the wake to the recent curve, including when scrolling back up.
-  for (let i = 1; i <= 36; i++) {
-    const p = sampleFlight(route, Math.max(0, cue - i * 4));
-    d += 'L' + (p.x - head.x) + ' ' + (p.y - head.y);
-    if (i * 4 >= cue || Math.hypot(head.x - p.x, head.y - p.y) > 220) break;
+// The SVG spans 1000 units, with its origin at the resting plane.
+// Seed the route backwards from launch with a curved approach. As the
+// plane travels, its actual history displaces this curve point by point.
+const approach = Array.from({ length: 96 }, (_, i) => {
+  const t = (i + 1) / 96;
+  const u = 1 - t;
+  return {
+    x: 3 * t * u * (310 * u + 432 * t) + 455 * t ** 3,
+    y: 3 * t * t * u * 62 - 262 * t ** 3,
+  };
+});
+
+function ribbon(route: Waypoint[], cue: number, angle: number, size: number, units: number) {
+  const head = cue ? sampleFlight(route, cue) : { x: 0, y: 0 };
+  const heading = angle * Math.PI / 180;
+  const tailX = -Math.cos(heading) * size * .45;
+  const tailY = -Math.sin(heading) * size * .45;
+  const length = 200 + size * 2.2;
+  const left: number[][] = [], right: number[][] = [];
+  let distance = 0;
+  let x = 0, y = 0;
+
+  function extend(nextX: number, nextY: number) {
+    const vx = nextX - x, vy = nextY - y;
+    const step = Math.hypot(vx, vy);
+    if (!step) return;
+    const t = distance / length;
+    const width = (7 + size * .036) * Math.sin(Math.PI * t) * (1 - .5 * t);
+    const follow = (1 - t) ** 2;
+    const cx = x + tailX * follow, cy = y + tailY * follow;
+    const nx = -vy / step * width, ny = vx / step * width;
+    left.push([cx + nx, cy + ny]);
+    right.push([cx - nx, cy - ny]);
+    distance += step;
+    x = nextX;
+    y = nextY;
   }
-  path.setAttribute('d', d);
+
+  for (let at = cue; at > 0 && distance < length;) {
+    at = Math.max(0, at - 3);
+    const p = sampleFlight(route, at);
+    extend((p.x - head.x) * units, (p.y - head.y) * units);
+  }
+  const originX = x, originY = y;
+  for (const p of approach) {
+    if (distance >= length) break;
+    extend(originX + p.x, originY + p.y);
+  }
+  left.push([x, y]);
+  return 'M' + left.concat(right.reverse()).map(([a, b]) => a.toFixed(2) + ',' + b.toFixed(2)).join('L') + 'Z';
+}
+
+// Render the same path before hydration and with reduced motion.
+export const restingRibbon = ribbon([], 0, 180, 180, 1);
+
+function clearTrail(path: SVGPathElement) {
+  path.setAttribute('d', restingRibbon);
+  path.removeAttribute('transform');
+  path.removeAttribute('opacity');
 }
 
 export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Window & typeof globalThis) {
@@ -139,17 +185,14 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
 
   // Only check for overlap after scrolling settles. Keep the plane visible
   // in open space but let readers see through it over copy or controls.
-  function overlapsContent(x: number, y: number, radius: number) {
-    const stageBox = stage.getBoundingClientRect();
-    const cx = x + stageBox.left;
-    const cy = y + stageBox.top;
+  function overlapsContent(bounds: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>) {
     const content = page.querySelectorAll(
       '.demo :is(button,input,h2,p,h3,dl,code,.controls), .launch :is(h2,p,code), .resources :is(a > *, .btn)',
     );
     for (const element of content) {
       for (const rect of element.getClientRects()) {
-        if (cx + radius > rect.left && cx - radius < rect.right &&
-            cy + radius > rect.top && cy - radius < rect.bottom) return true;
+        if (bounds.right > rect.left && bounds.left < rect.right &&
+            bounds.bottom > rect.top && bounds.top < rect.bottom) return true;
       }
     }
     return false;
@@ -168,9 +211,9 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
     }, view.innerHeight);
     maxScroll = Math.max(1, page.getBoundingClientRect().height - view.innerHeight);
     // On short screens the artwork starts below the fold. Hold the original
-    // pose until the tail comes into view, then use the remaining scroll.
-    const tail = top + view.scrollY + route[0].y;
-    takeoff = Math.min(maxScroll - 1, Math.max(0, tail - view.innerHeight * .8));
+    // pose until the plane comes into view, then use the remaining scroll.
+    const originY = top + view.scrollY + route[0].y;
+    takeoff = Math.min(maxScroll - 1, Math.max(0, originY - view.innerHeight * .8));
     needsLayout = false;
   }
 
@@ -204,14 +247,22 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
     const dx = current.x - route[0].x;
     const dy = current.y - route[0].y;
     const scale = current.size / route[0].size;
-    // Align the SVG nose with the roll axis. Pivot at its tail at rest
-    // and near its centre in flight.
-    const centre = Math.min(1, cue / route[1].cue);
-    node.style.opacity = !frame && centre === 1 && overlapsContent(current.x, current.y, current.size * .6) ? '.18' : '';
+    const settled = !frame && cue >= route[1].cue;
+    const origin = settled && stage.getBoundingClientRect();
+    const radius = current.size * .6;
+    node.style.opacity = origin && overlapsContent({
+      left: origin.left + current.x - radius, right: origin.left + current.x + radius,
+      top: origin.top + current.y - radius, bottom: origin.top + current.y + radius,
+    }) ? '.18' : '';
     node.style.transform = cue === 0 ? '' :
-      `translate3d(${dx}px,${dy}px,0) perspective(600px) rotate(${angle}deg) scale(${scale}) rotateX(${bank}deg) rotate(43deg) translate(${-30 * centre}%,${45 * centre}%)`;
-    if (cue) drawTrail(trail, route, cue);
-    else trail.removeAttribute('d');
+      `translate(-50%, -50%) translate3d(${dx}px,${dy}px,0) perspective(600px) rotate(${angle}deg) scale(${scale}) rotateX(${bank}deg) rotate(-165deg)`;
+    if (cue) {
+      const units = 500 / route[0].x;
+      trail.setAttribute('transform', `translate(${dx * units} ${dy * units})`);
+      trail.setAttribute('d', ribbon(route, cue, angle, current.size * units, units));
+      const dim = node.style.opacity || (settled && overlapsContent(trail.getBoundingClientRect()));
+      trail.setAttribute('opacity', String(dim ? .18 : 1));
+    } else clearTrail(trail);
   }
 
   function schedule() {
@@ -233,7 +284,7 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
     view.removeEventListener('resize', resize);
     node.style.removeProperty('transform');
     node.style.removeProperty('opacity');
-    trail.removeAttribute('d');
+    clearTrail(trail);
   }
 
   function configure() {

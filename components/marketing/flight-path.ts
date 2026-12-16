@@ -29,8 +29,8 @@ export function flightRoute(layout: Layout, viewportHeight = Infinity) {
     ({ cue, x: x * width, y, dx: dx * width, dy, size });
 
   const route = [
-    // The glider points 15 degrees below the leftward horizontal.
-    point(0, .50, height * .39, -.10, width * .10 * Math.tan(Math.PI / 12), width * .30),
+    // Start level with the ribbon before banking down to the left.
+    point(0, .50, height * .39, -.10, 0, width * .18),
     point(height * .18, .42, height * .51, -.065, height * .20, cruise * 1.65),
     point(height * .35, .37, height * .71, -.06, height * .18, cruise * 1.28),
     point(height * .51, .28, height * .84, -.17, height * .04, cruise),
@@ -113,8 +113,8 @@ const approach = Array.from({ length: 96 }, (_, i) => {
   const t = (i + 1) / 96;
   const u = 1 - t;
   return {
-    x: 3 * t * u * (360 * u + 280 * t) - 425 * t ** 3,
-    y: 3 * t * u * (-96 * u + 242 * t) + 145 * t ** 3,
+    x: 3 * t * u * (310 * u + 432 * t) + 455 * t ** 3,
+    y: 3 * t * t * u * 62 - 262 * t ** 3,
   };
 });
 
@@ -159,7 +159,7 @@ function ribbon(route: Waypoint[], cue: number, angle: number, size: number, uni
 }
 
 // Render the same path before hydration and with reduced motion.
-export const restingRibbon = ribbon([], 0, 165, 300, 1);
+export const restingRibbon = ribbon([], 0, 180, 180, 1);
 
 function clearTrail(path: SVGPathElement) {
   path.setAttribute('d', restingRibbon);
@@ -255,7 +255,7 @@ export function bindFlight(node: HTMLDivElement, trail: SVGPathElement, view: Wi
       top: origin.top + current.y - radius, bottom: origin.top + current.y + radius,
     }) ? '.18' : '';
     node.style.transform = cue === 0 ? '' :
-      `translate3d(${dx}px,${dy}px,0) perspective(600px) rotate(${angle}deg) scale(${scale}) rotateX(${bank}deg) rotate(-165deg)`;
+      `translate(-50%, -50%) translate3d(${dx}px,${dy}px,0) perspective(600px) rotate(${angle}deg) scale(${scale}) rotateX(${bank}deg) rotate(-165deg)`;
     if (cue) {
       const units = 500 / route[0].x;
       trail.setAttribute('transform', `translate(${dx * units} ${dy * units})`);

@@ -41,7 +41,7 @@ for (const layout of [wide, phone, shorterStage(wide, 480), shorterStage(wide, 4
     const first = sampleFlight(route, 1);
     const heading = Math.atan2(first.y - start.y, first.x - start.x) * 180 / Math.PI;
     assert.equal(start.x, layout.width / 2);
-    assert.ok(Math.abs(heading - 165) < 2);
+    assert.ok(Math.abs(heading - 180) < 2);
     for (let cue = 1; cue < layout.height * .65; cue++) {
       assert.ok(sampleFlight(route, cue).x < sampleFlight(route, cue - 1).x);
     }
@@ -250,4 +250,13 @@ test('the first pixel of scroll retains the full resting swish', () => {
     assert.ok(Math.abs(span(trail.d) / span(restingRibbon) - 1) < .05);
     flight.dispose();
   }
+});
+
+test('the opening ribbon runs level behind the tail and curls upward on the right', () => {
+  const points = restingRibbon.slice(1, -1).split('L').map(pair => pair.split(',').map(Number));
+  const [tailX, tailY] = points[0];
+  const [tipX, tipY] = points[(points.length - 1) / 2];
+  assert.ok(Math.abs(tailY) < 1 && tailX > 75);
+  assert.ok(points.every(([x, y]) => x >= tailX && (x > 270 || Math.abs(y) < 20)));
+  assert.ok(tipX > 430 && tipX < 500 && tipY < -200);
 });

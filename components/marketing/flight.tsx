@@ -13,7 +13,7 @@ export function Flight() {
     <div className="flight" aria-hidden="true">
       <svg className="wake" viewBox="-500 0 1000 1000" fill="none">
         <defs>
-          <radialGradient id="flight-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="465">
+          <radialGradient id="flight-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="575">
             <stop stopColor="#d50020" />
             <stop offset=".38" stopColor="#ff3655" />
             <stop offset="1" stopColor="currentColor" stopOpacity="0" />

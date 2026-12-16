@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { toggleGrant, swipeStep } from './components/marketing/demo-state.ts';
-import { bankAngle, bindFlight, flightRoute, sampleFlight } from './components/marketing/flight-path.ts';
+import { bankAngle, bindFlight, restingRibbon, flightRoute, sampleFlight } from './components/marketing/flight-path.ts';
 
 test('a custom grant belongs to the selected agent and can be revoked independently', () => {
   const initial = { Codex: [], 'Claude Code': [] };
@@ -24,19 +24,30 @@ test('swiping distinguishes taps from gestures and stops at both ends', () => {
 const wide = { width: 1265, height: 819, panelTop: 1060, panelBottom: 1440, launch: 1670, resources: 2260, landing: 2918 };
 const phone = { width: 375, height: 293, panelTop: 493, panelBottom: 1060, launch: 1200, resources: 1638, landing: 2169 };
 
-for (const layout of [wide, phone]) {
-  test(`launch points inward and travels left at ${layout.width}px`, () => {
+// Keep the taller layouts for regression coverage alongside the centered hero.
+function shorterStage(layout, height) {
+  const offset = layout.height - height;
+  const result = { ...layout, height };
+  for (const key of ['panelTop', 'panelBottom', 'launch', 'resources', 'landing']) {
+    result[key] -= offset;
+  }
+  return result;
+}
+
+for (const layout of [wide, phone, shorterStage(wide, 480), shorterStage(wide, 400), shorterStage(phone, 229)]) {
+  test(`launch starts centered and travels left at ${layout.width} × ${layout.height}`, () => {
     const route = flightRoute(layout);
     const start = sampleFlight(route, 0);
     const first = sampleFlight(route, 1);
     const heading = Math.atan2(first.y - start.y, first.x - start.x) * 180 / Math.PI;
-    assert.ok(start.x > layout.width * .7 && Math.abs(heading - 165) < 2);
+    assert.equal(start.x, layout.width / 2);
+    assert.ok(Math.abs(heading - 180) < 2);
     for (let cue = 1; cue < layout.height * .65; cue++) {
       assert.ok(sampleFlight(route, cue).x < sampleFlight(route, cue - 1).x);
     }
   });
 
-  test(`long glides curve between turns at ${layout.width}px`, () => {
+  test(`long glides curve between turns at ${layout.width} × ${layout.height}`, () => {
     const route = flightRoute(layout);
     for (let i = 1; i < route.length; i++) {
       const a = route[i - 1];
@@ -54,7 +65,7 @@ for (const layout of [wide, phone]) {
     }
   });
 
-  test(`flight crosses the page beyond the hero at ${layout.width}px`, () => {
+  test(`flight crosses the page beyond the hero at ${layout.width} × ${layout.height}`, () => {
     const route = flightRoute(layout);
     for (let i = 1; i < route.length; i++) assert.ok(route[i].cue > route[i - 1].cue);
     const at = cue => sampleFlight(route, cue);
@@ -118,11 +129,16 @@ function flightFixture(layout, top, innerHeight) {
     ] }],
   };
   const trail = {
+    getBoundingClientRect: () => ({ left: 0, right: 0, top: 0, bottom: 0 }),
     setAttribute(name, value) { this[name] = value; },
     removeAttribute(name) { delete this[name]; },
   };
   const plane = {
-    parentElement: { ...element(0, layout.width, layout.height), closest: () => page },
+    parentElement: {
+      style: { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; } },
+      ...element(0, layout.width, layout.height),
+      closest: () => page,
+    },
     style: { removeProperty(name) { delete this[name]; } },
   };
   const dispose = bindFlight(plane, trail, view);
@@ -140,7 +156,7 @@ for (const [layout, top, height] of [[landscape, 478, 375], [landscape, 478, 320
     view.scrollY = Math.floor(start);
     flight.render(1);
     assert.equal(plane.style.transform, '');
-    assert.equal(trail.d, undefined);
+    assert.equal(trail.d, restingRibbon);
     const end = pageHeight - height;
     let time = 1;
     function scrollTo(yPos) {
@@ -148,13 +164,15 @@ for (const [layout, top, height] of [[landscape, 478, 375], [landscape, 478, 320
       view.dispatchEvent(new Event('scroll'));
       flight.render(time += 1000 / 60);
       assert.ok(trail.d);
-      const y = top + Number(trail.transform.split(' ')[1].slice(0, -1)) - view.scrollY;
+      const y = top + layout.height * .39 + Number(trail.transform.split(' ')[1].slice(0, -1)) * layout.width / 1000 - view.scrollY;
       assert.ok(y > 30 && y < height - 30, `y=${y} at scroll ${view.scrollY}`);
     }
     while (view.scrollY < end) scrollTo(Math.min(end, view.scrollY + 50));
     flight.resize();
     flight.render(time += 16);
-    assert.equal(trail.transform, `translate(${layout.width * .72} ${layout.landing})`);
+    const [x, y] = trail.transform.slice(10, -1).split(' ').map(Number);
+    assert.ok(Math.abs(x - 220) < .001);
+    assert.ok(Math.abs(y * layout.width / 1000 + layout.height * .39 - layout.landing) < .001);
     while (view.scrollY > start + 50) scrollTo(view.scrollY - 50);
     flight.dispose();
   });
@@ -172,15 +190,32 @@ test('the plane follows scroll and stops immediately on reduced motion or cleanu
   view.dispatchEvent(new Event('scroll'));
   flight.render(17);
   assert.notEqual(plane.style.transform, original);
-  assert.ok(trail.d.includes('L'));
+  assert.match(trail.d, /^M.+L.+Z$/);
+  assert.doesNotMatch(trail.d, /NaN|Infinity/);
+  assert.notEqual(trail.d, restingRibbon);
+  assert.equal(trail.opacity, '1');
+  const ribbon = trail.d;
+  const opacity = Number(trail.opacity);
+  assert.equal(plane.style.opacity, '');
+  trail.getBoundingClientRect = () => ({
+    left: 20, right: 120, top: wide.panelTop - view.scrollY, bottom: wide.panelBottom - view.scrollY,
+  });
+  view.dispatchEvent(new Event('scroll'));
+  flight.render(20);
+  assert.equal(Number(trail.opacity), opacity * .18);
+  assert.equal(plane.style.opacity, '');
   view.scrollY = 1000;
   view.dispatchEvent(new Event('scroll'));
   flight.render(25);
+  assert.notEqual(trail.d, ribbon);
   assert.equal(plane.style.opacity, '.18');
   view.scrollY = 0;
   resize();
   flight.render(33);
   assert.equal(plane.style.transform, original);
+  assert.equal(trail.d, restingRibbon);
+  assert.equal(trail.transform, undefined);
+  assert.equal(trail.opacity, undefined);
   assert.equal(plane.style.opacity, '');
   view.dispatchEvent(new Event('scroll'));
   media.matches = true;
@@ -188,10 +223,40 @@ test('the plane follows scroll and stops immediately on reduced motion or cleanu
   assert.equal(flight.render, undefined);
   assert.equal(plane.style.transform, undefined);
   assert.equal(plane.style.opacity, undefined);
-  assert.equal(trail.d, undefined);
+  assert.equal(trail.d, restingRibbon);
   dispose();
   media.matches = false;
   media.dispatchEvent(new Event('change'));
   view.dispatchEvent(new Event('scroll'));
   assert.equal(flight.render, undefined);
+});
+
+test('the first pixel of scroll retains the full resting swish', () => {
+  for (const layout of [shorterStage(wide, 400), shorterStage(phone, 229)]) {
+    const flight = flightFixture(layout, 0, 800);
+    const { media, view, trail } = flight;
+    media.matches = false;
+    media.dispatchEvent(new Event('change'));
+    flight.render(1);
+    assert.equal(trail.d, restingRibbon);
+    const span = d => {
+      const xs = d.slice(1, -1).split('L').map(pair => Number(pair.split(',')[0]));
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    view.scrollY = 1;
+    flight.resize();
+    flight.render(17);
+    assert.equal(trail.opacity, '1');
+    assert.ok(Math.abs(span(trail.d) / span(restingRibbon) - 1) < .05);
+    flight.dispose();
+  }
+});
+
+test('the opening ribbon runs level behind the tail and curls upward on the right', () => {
+  const points = restingRibbon.slice(1, -1).split('L').map(pair => pair.split(',').map(Number));
+  const [tailX, tailY] = points[0];
+  const [tipX, tipY] = points[(points.length - 1) / 2];
+  assert.ok(Math.abs(tailY) < 1 && tailX > 75);
+  assert.ok(points.every(([x, y]) => x >= tailX && (x > 270 || Math.abs(y) < 20)));
+  assert.ok(tipX > 430 && tipX < 500 && tipY < -200);
 });

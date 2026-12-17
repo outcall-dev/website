@@ -34,8 +34,14 @@ export async function generateMetadata(props: {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) return {};
+  const parent = params.slug?.[0] === 'specs' && params.slug.length > 2
+    ? source.getPage(params.slug.slice(0, 2)) : undefined;
+  const title = parent ? `${page.data.title} — ${parent.data.title}` : page.data.title;
+  const description = page.data.description || `${title}. Read the Outcall ${parent ? 'specification' : 'documentation'}.`;
   return {
-    title: page.data.title,
-    description: page.data.description,
+    title,
+    description,
+    openGraph: { title, description, url: page.url },
+    twitter: { card: 'summary', title, description },
   };
 }

@@ -5,6 +5,8 @@ import { Features } from '@/components/marketing/features';
 
 export const metadata: Metadata = {
   title: 'Architecture',
+  openGraph: { title: 'Outcall architecture', url: '/architecture' },
+  twitter: { card: 'summary', title: 'Outcall architecture' },
   description: 'How outcalld assembles the bridge, rule engine, DNS filter, HTTP proxy, and agent API.',
 };
 

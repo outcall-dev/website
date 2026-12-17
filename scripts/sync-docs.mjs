@@ -151,7 +151,13 @@ function stripExistingFrontmatter(content) {
 
 function copyWithFrontmatter(srcFile, destFile, fields) {
   const raw = readFileSync(srcFile, 'utf8');
-  const body = stripExistingFrontmatter(raw);
+  // DocsTitle renders the page heading. Keep the original wording for guides.
+  const source = stripExistingFrontmatter(raw);
+  const heading = source.match(/^\s*# +([^\n]+)\n+/);
+  const body = heading ? source.slice(heading[0].length) : source;
+  if (heading && destFile.startsWith(CONFIG.guides.target + '/') && !fields.title.startsWith('Test plan')) {
+    fields = { ...fields, title: heading[1].trim() };
+  }
   mkdirSync(dirname(destFile), { recursive: true });
   writeFileSync(destFile, frontmatter(fields) + body);
 }

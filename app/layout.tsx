@@ -3,7 +3,8 @@ import { RootProvider } from 'fumadocs-ui/provider/next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://outcall.dev'),
+  metadataBase: new URL('https://www.outcall.dev'),
+  alternates: { canonical: './' },
   title: {
     default: 'Outcall — host-level egress control for agent containers',
     template: '%s · Outcall',
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
     title: 'Outcall',
     description:
       'Install once, run outcall, and let Outcall launch Claude Code or Codex directly when the provider is unambiguous, with default-deny egress control at the host.',
-    url: 'https://outcall.dev',
+    url: './',
     siteName: 'Outcall',
     type: 'website',
   },

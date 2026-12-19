@@ -21,6 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join, dirname, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { splitLeadingHeading } from './doc-title.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -149,11 +150,14 @@ function stripExistingFrontmatter(content) {
   return content.slice(end + 4).replace(/^\s*\n/, '');
 }
 
-function copyWithFrontmatter(srcFile, destFile, fields) {
+// The page heading comes from the frontmatter title, so drop the source's own
+// leading H1. With titleFromHeading, that H1 also becomes the title.
+function copyWithFrontmatter(srcFile, destFile, fields, { titleFromHeading = false } = {}) {
   const raw = readFileSync(srcFile, 'utf8');
-  const body = stripExistingFrontmatter(raw);
+  const { heading, body } = splitLeadingHeading(stripExistingFrontmatter(raw));
+  const title = titleFromHeading && heading ? heading : fields.title;
   mkdirSync(dirname(destFile), { recursive: true });
-  writeFileSync(destFile, frontmatter(fields) + body);
+  writeFileSync(destFile, frontmatter({ ...fields, title }) + body);
 }
 
 // ─── specs (S000–S010) ──────────────────────────────────────────────────────
@@ -258,7 +262,12 @@ function syncGuides() {
   for (const file of candidates) {
     const slug = file.replace(/\.md$/, '');
     const title = slug.split('-').map((s) => s[0].toUpperCase() + s.slice(1)).join(' ');
-    copyWithFrontmatter(join(guidesRoot, file), join(CONFIG.guides.target, `${slug}.md`), { title });
+    copyWithFrontmatter(
+      join(guidesRoot, file),
+      join(CONFIG.guides.target, `${slug}.md`),
+      { title },
+      { titleFromHeading: true }
+    );
   }
 
   const testsDir = join(repoRoot, 'docs', 'tests');

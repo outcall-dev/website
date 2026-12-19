@@ -11,7 +11,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test theme.test.mjs",
+    "test": "node --experimental-strip-types --test theme.test.mjs scripts/doc-title.test.mjs",
     "typecheck": "fumadocs-mdx && tsc --noEmit"
   },
   "dependencies": {

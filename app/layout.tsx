@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     type: 'website',
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: 'Outcall',
     description: 'Install once, run outcall, and let Outcall launch Claude Code or Codex directly when the provider is unambiguous.',
   },

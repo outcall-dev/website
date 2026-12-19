@@ -1,7 +1,7 @@
 const FEATURES = [
   {
     title: 'Default-deny in the kernel',
-    body: 'Each agent host gets one Linux bridge with `policy drop` on FORWARD. Allow rules you write compile to nftables verdicts and hit-counters. Verify any rule is live with `nft list table inet outcall`.',
+    body: 'Each agent host gets one Linux bridge with `policy drop` on FORWARD. Your rules are CEL conditions the daemon evaluates for every DNS lookup and proxied request; only temporary direct-IP grants become nftables rules, and `nft list table inet outcall` shows them.',
   },
   {
     title: 'Block agents at the DNS layer',
@@ -21,7 +21,7 @@ const FEATURES = [
   },
   {
     title: 'One source of truth across CLI, API, and dashboard',
-    body: 'The `outcall` CLI, the JSON API on `/tmp/outcall/host.sock`, and the web dashboard all read the same daemon state. What you see in the UI is what `outcall rules list` prints — no separate inventory to drift.',
+    body: 'The `outcall` CLI, the JSON API on `/tmp/outcall/host.sock`, and the web dashboard all read the same daemon state. The dashboard shows what `GET /api/v1/rules` returns — no separate inventory to drift.',
   },
 ];
 

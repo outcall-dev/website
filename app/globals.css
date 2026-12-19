@@ -104,3 +104,9 @@ body {
   #nd-page :is(th, td) { padding: .5rem; }
   #nd-page table:has(th:nth-child(4)) { min-width: 40rem; }
 }
+
+/* Synced guides and specs use blockquotes for notes, not quotations: drop the
+   typography plugin's italics and curly quotes. */
+#nd-page blockquote { font-style: normal; }
+#nd-page blockquote p::before,
+#nd-page blockquote p::after { content: none; }
